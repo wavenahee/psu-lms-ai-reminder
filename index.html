@@ -3,101 +3,122 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>PSU LMS AI Reminder</title>
-  <meta name="description" content="เว็บแอปซิงก์และสรุปงานจาก PSU LMS อัตโนมัติด้วย Gemini AI รองรับการเพิ่มลงหน้าจอโฮม iOS" />
+  <title>สมุดเตือนงาน PSU LMS</title>
+  <meta name="description" content="สมุดเตือนงาน PSU LMS สไตล์การ์ตูนพาสเทล สรุปรายละเอียดงานอัตโนมัติด้วย Gemini AI" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="PSU LMS AI Reminder" />
-  <meta property="og:description" content="ซิงก์และสรุปงานจาก PSU LMS อัตโนมัติด้วย Gemini AI" />
+  <meta property="og:title" content="สมุดเตือนงาน PSU LMS" />
+  <meta property="og:description" content="สมุดเตือนงาน PSU LMS สไตล์การ์ตูนพาสเทล สรุปรายละเอียดงานด้วย Gemini AI" />
   <meta name="twitter:card" content="summary" />
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="LMS AI" />
-  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="สมุดงาน LMS" />
+  <meta name="theme-color" content="#fffaf0" />
   <link rel="manifest" href="manifest.webmanifest" />
 
   <style>
     :root {
-      --bg: #090d16;
-      --surface: rgba(20, 27, 45, 0.78);
-      --surface-solid: #141b2d;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --high: #fb7185;
-      --high-bg: rgba(251, 113, 133, 0.14);
-      --medium: #fbbf24;
-      --medium-bg: rgba(251, 191, 36, 0.14);
-      --low: #34d399;
-      --low-bg: rgba(52, 211, 153, 0.14);
-      --radius: 18px;
+      --paper: #fffdf6;
+      --paper-dot: #eadbc8;
+      --ink: #4a3728;
+      --ink-soft: #7a6352;
+      --cream: #ffffff;
+      --butter: #fff3b0;
+      --pink: #ffd6e0;
+      --pink-deep: #e85d75;
+      --sky: #d6f0ff;
+      --sky-deep: #2b82b8;
+      --mint: #d7f5e1;
+      --mint-deep: #2e8b57;
+      --peach: #ffe3c8;
+      --border: 2.5px solid var(--ink);
+      --shadow: 4px 4px 0 var(--ink);
+      --shadow-sm: 2.5px 2.5px 0 var(--ink);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Tahoma, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.14), transparent 40%);
-      background-attachment: fixed;
-      color: var(--text);
+      font-family: 'SF Pro Rounded', 'Nunito', 'Mali', 'Prompt', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--paper);
+      background-image: radial-gradient(var(--paper-dot) 1.4px, transparent 1.4px);
+      background-size: 20px 20px;
+      color: var(--ink);
       min-height: 100vh;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
-      line-height: 1.5;
+      padding: calc(16px + env(safe-area-inset-top)) 14px calc(44px + env(safe-area-inset-bottom));
+      line-height: 1.55;
     }
 
-    .container { max-width: 640px; margin: 0 auto; }
+    .container { max-width: 650px; margin: 0 auto; }
 
-    header {
+    /* Header & Mascot */
+    .hero {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
     }
 
-    .brand { display: flex; align-items: center; gap: 12px; }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
 
-    .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    .mascot-wrap {
+      width: 62px;
+      height: 62px;
+      min-width: 62px;
+      background: var(--butter);
+      border: var(--border);
+      border-radius: 50%;
+      box-shadow: var(--shadow-sm);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.25rem;
-      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28);
+      animation: bounce 3.2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
     }
 
     h1 {
-      font-size: 1.28rem;
+      font-size: 1.32rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
 
-    .sub { font-size: 0.78rem; color: var(--muted); }
-
-    .icon-btn {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      color: var(--text);
+    .speech {
+      display: inline-block;
+      margin-top: 3px;
+      background: var(--cream);
+      border: 2px solid var(--ink);
       border-radius: 12px;
+      padding: 2px 10px;
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .btn-icon {
+      background: var(--pink);
+      border: var(--border);
+      border-radius: 14px;
       padding: 8px 13px;
       font-size: 0.85rem;
-      font-weight: 600;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
-      transition: 0.2s;
+      transition: transform 0.1s;
     }
 
-    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-icon:active { transform: translate(2px, 2px); box-shadow: none; }
 
+    /* Stats */
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -105,316 +126,342 @@
       margin-bottom: 16px;
     }
 
-    .stat-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 12px 10px;
+    .stat-box {
+      border: var(--border);
+      border-radius: 16px;
+      padding: 10px 8px;
       text-align: center;
+      box-shadow: var(--shadow-sm);
     }
 
-    .stat-num {
-      font-size: 1.4rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
+    .stat-box.s1 { background: var(--sky); }
+    .stat-box.s2 { background: var(--pink); }
+    .stat-box.s3 { background: var(--mint); }
 
-    .stat-label {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+    .stat-num { font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--ink); margin-top: 2px; }
 
+    /* Cards */
     .card {
-      background: var(--surface);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      background: var(--cream);
+      border: var(--border);
+      border-radius: 20px;
       padding: 16px;
       margin-bottom: 16px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--shadow);
     }
 
     .hidden { display: none; }
 
     label {
       display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #cbd5e1;
+      font-size: 0.8rem;
+      font-weight: 800;
       margin-bottom: 5px;
     }
 
     input, select, textarea {
       width: 100%;
-      background: rgba(9, 13, 22, 0.72);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
+      background: #fffcf2;
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 9px 12px;
       font-size: 0.9rem;
-      margin-bottom: 10px;
       font-family: inherit;
+      margin-bottom: 10px;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px var(--butter);
     }
 
-    textarea { min-height: 100px; resize: vertical; }
+    textarea { min-height: 96px; resize: vertical; }
 
     .hint {
       font-size: 0.75rem;
-      color: var(--muted);
-      margin: -4px 0 11px;
+      color: var(--ink-soft);
+      margin: -4px 0 10px;
     }
 
+    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: rgba(9, 13, 22, 0.65);
-      padding: 4px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
+      gap: 8px;
       margin-bottom: 12px;
     }
 
     .tab-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 10px;
+      background: #fff8e7;
+      color: var(--ink-soft);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
       padding: 8px 6px;
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 800;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .tab-btn.active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
-      color: var(--text);
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
+      background: var(--butter);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
     }
 
     .btn {
       width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.94rem;
-      font-weight: 700;
+      border: var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink);
       cursor: pointer;
-      transition: transform 0.12s, opacity 0.2s;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s;
     }
 
-    .btn:active { transform: scale(0.985); }
-
-    .btn.primary {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #06101f;
-      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.25);
-    }
-
-    .btn.primary:disabled { opacity: 0.55; cursor: wait; }
-
-    .btn.secondary {
-      background: rgba(148, 163, 184, 0.16);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: none; }
+    .btn.primary { background: var(--butter); }
+    .btn.primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn.secondary { background: var(--mint); }
 
     .status {
       margin-top: 10px;
-      font-size: 0.82rem;
-      color: var(--muted);
-      min-height: 18px;
+      font-size: 0.83rem;
+      font-weight: 700;
       text-align: center;
+      min-height: 20px;
+      color: var(--ink-soft);
     }
-    .status.error { color: var(--high); }
-    .status.ok { color: var(--low); }
+    .status.error { color: var(--pink-deep); }
+    .status.ok { color: var(--mint-deep); }
 
+    /* Filters */
     .filters {
       display: flex;
       gap: 7px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       flex-wrap: wrap;
       align-items: center;
     }
 
     .chip {
-      background: var(--surface);
-      color: var(--muted);
-      border: 1px solid var(--border);
+      background: var(--cream);
+      color: var(--ink);
+      border: 2px solid var(--ink);
       border-radius: 999px;
-      padding: 6px 13px;
+      padding: 5px 13px;
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 800;
       cursor: pointer;
-      transition: 0.2s;
     }
 
     .chip.active {
-      background: var(--text);
-      color: #090d16;
-      border-color: var(--text);
+      background: var(--pink);
+      box-shadow: var(--shadow-sm);
     }
 
-    .task-list { display: flex; flex-direction: column; gap: 11px; }
+    /* Task Cards */
+    .task-list { display: flex; flex-direction: column; gap: 14px; }
 
     .task-card {
-      background: var(--surface);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      transition: border-color 0.2s, transform 0.15s;
+      background: var(--cream);
+      border: var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+      position: relative;
     }
 
-    .task-card:hover { border-color: var(--border-strong); }
-    .task-card.done { opacity: 0.5; }
+    .task-card.done {
+      opacity: 0.58;
+      background: #f7f4ec;
+    }
+
     .task-card.done .task-title { text-decoration: line-through; }
 
+    .task-head {
+      display: flex;
+      gap: 11px;
+      align-items: flex-start;
+    }
+
     .check-btn {
-      width: 24px;
-      height: 24px;
-      min-width: 24px;
-      border-radius: 8px;
-      border: 2px solid rgba(148, 163, 184, 0.5);
-      background: transparent;
-      color: #06101f;
-      font-weight: 800;
-      font-size: 0.85rem;
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 9px;
+      border: 2.5px solid var(--ink);
+      background: #fffdf6;
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 0.95rem;
       cursor: pointer;
-      margin-top: 1px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: 0.15s;
+      margin-top: 1px;
     }
 
-    .task-card.done .check-btn {
-      background: var(--low);
-      border-color: var(--low);
-    }
+    .task-card.done .check-btn { background: var(--mint); }
 
     .task-body { flex: 1; min-width: 0; }
 
-    .task-top {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
-    .task-title {
-      font-size: 0.96rem;
-      font-weight: 700;
-      word-break: break-word;
-    }
-
-    .prio-pill {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      text-transform: uppercase;
-    }
-    .prio-pill.high { color: var(--high); background: var(--high-bg); }
-    .prio-pill.medium { color: var(--medium); background: var(--medium-bg); }
-    .prio-pill.low { color: var(--low); background: var(--low-bg); }
-
-    .task-summary {
-      font-size: 0.83rem;
-      color: #cbd5e1;
-      margin-top: 5px;
-    }
-
-    .task-meta {
+    .task-tags {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 10px;
-      align-items: center;
+      margin-bottom: 6px;
     }
 
-    .badge {
-      font-size: 0.74rem;
-      color: #cbd5e1;
-      background: rgba(9, 13, 22, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 3px 8px;
+    .pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+    }
+
+    .pill.high { background: var(--pink); }
+    .pill.medium { background: var(--butter); }
+    .pill.low { background: var(--mint); }
+    .pill.type { background: var(--sky); }
+    .pill.countdown { background: var(--peach); }
+
+    .task-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      word-break: break-word;
+      margin-bottom: 4px;
+    }
+
+    .task-course {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .task-details {
+      background: #fffaf0;
+      border: 2px dashed #d6c3b0;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      color: var(--ink);
+      margin-bottom: 8px;
+      white-space: pre-line;
+    }
+
+    .sub-list {
+      list-style: none;
+      margin: 6px 0 10px;
+      padding-left: 2px;
+      font-size: 0.82rem;
+    }
+
+    .sub-list li {
+      margin-bottom: 3px;
+      color: var(--ink);
+    }
+
+    .sub-list li::before {
+      content: "🐾 ";
+      font-size: 0.75rem;
+    }
+
+    .task-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1.5px dashed #e2d4c5;
+    }
+
+    .due-text {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--ink);
     }
 
     .cal-btn {
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 8px;
-      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--ink);
+      background: var(--sky);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 4px 10px;
       cursor: pointer;
     }
 
     .del-btn {
       background: transparent;
       border: none;
-      color: var(--muted);
-      font-size: 1rem;
+      color: var(--ink-soft);
+      font-size: 1.05rem;
+      font-weight: 900;
       padding: 2px 6px;
-      border-radius: 8px;
       cursor: pointer;
     }
 
-    .del-btn:hover { color: var(--high); background: var(--high-bg); }
+    .del-btn:hover { color: var(--pink-deep); }
 
     .empty {
       text-align: center;
-      color: var(--muted);
-      padding: 38px 18px;
-      background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius);
-      font-size: 0.88rem;
+      padding: 34px 18px;
+      background: var(--cream);
+      border: var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-soft);
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo">✦</div>
+    <header class="hero">
+      <div class="hero-left">
+        <div class="mascot-wrap" title="น้องโมจิเตือนงาน">
+          <svg width="46" height="46" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="18" cy="18" r="8" fill="#ffffff" stroke="#4a3728" stroke-width="3.2"/>
+            <circle cx="46" cy="18" r="8" fill="#ffffff" stroke="#4a3728" stroke-width="3.2"/>
+            <ellipse cx="32" cy="36" rx="22" ry="20" fill="#ffffff" stroke="#4a3728" stroke-width="3.2"/>
+            <circle cx="24" cy="34" r="2.8" fill="#4a3728"/>
+            <circle cx="40" cy="34" r="2.8" fill="#4a3728"/>
+            <ellipse cx="18" cy="39" rx="4.2" ry="2.6" fill="#ffb3c6"/>
+            <ellipse cx="46" cy="39" rx="4.2" ry="2.6" fill="#ffb3c6"/>
+            <path d="M29 38 Q32 41 35 38" stroke="#4a3728" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
         <div>
-          <h1>PSU LMS AI</h1>
-          <p class="sub">สรุปงานและเตือนส่งอัตโนมัติ</p>
+          <h1>สมุดเตือนงาน PSU LMS</h1>
+          <div class="speech" id="mascotSpeech">วันนี้มาเคลียร์งานกันเถอะ! ✨</div>
         </div>
       </div>
-      <button id="settingsBtn" class="icon-btn">⚙️ ตั้งค่า</button>
+      <button id="settingsBtn" class="btn-icon">⚙️ ตั้งค่า</button>
     </header>
 
     <section class="stats">
-      <div class="stat-card">
-        <div class="stat-num" id="statPending" style="color: var(--accent);">0</div>
+      <div class="stat-box s1">
+        <div class="stat-num" id="statPending">0</div>
         <div class="stat-label">งานที่เหลือ</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statHigh" style="color: var(--high);">0</div>
-        <div class="stat-label">งานด่วน</div>
+      <div class="stat-box s2">
+        <div class="stat-num" id="statHigh">0</div>
+        <div class="stat-label">งานด่วน!</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-num" id="statDone" style="color: var(--low);">0</div>
+      <div class="stat-box s3">
+        <div class="stat-num" id="statDone">0</div>
         <div class="stat-label">เสร็จแล้ว</div>
       </div>
     </section>
@@ -432,11 +479,10 @@
 
       <label for="lmsUrl">ลิงก์ปฏิทิน PSU LMS (Get calendar URL)</label>
       <input id="lmsUrl" type="url" placeholder="https://lms.psu.ac.th/calendar/export_execute.php?..." />
-      <p class="hint">นำมาจาก PSU LMS → Calendar → Export calendar → Get calendar URL</p>
 
       <label for="proxyUrl">ลิงก์ตัวกลาง Cloudflare Worker</label>
       <input id="proxyUrl" type="url" placeholder="https://your-worker.workers.dev" />
-      <p class="hint">ใช้ Worker ส่วนตัวเพื่อให้ซิงก์ได้เสถียรและเป็นส่วนตัวที่สุด</p>
+      <p class="hint">ใช้ Worker ส่วนตัวเพื่อให้ซิงก์ปฏิทิน LMS ได้เสถียรที่สุด</p>
 
       <button id="saveSettingsBtn" class="btn secondary">บันทึกการตั้งค่า</button>
     </section>
@@ -449,12 +495,12 @@
       </div>
 
       <div id="modeSync">
-        <p class="hint" style="margin:0 0 10px;">ดึงข้อมูลล่าสุดจากปฏิทิน PSU LMS แล้วให้ Gemini สรุปงานที่ต้องส่งทันที</p>
+        <p class="hint" style="margin:0 0 10px;">ดึงข้อมูลล่าสุดจาก PSU LMS แล้วให้ AI แกะรายละเอียดและเช็กลิสต์งานให้ครบ</p>
       </div>
 
       <div id="modePaste" class="hidden">
-        <label for="lmsText">วางข้อความจากหน้า Dashboard หรือรายวิชา PSU LMS</label>
-        <textarea id="lmsText" placeholder="วางข้อความรายการงาน ประกาศ หรือหน้า Timeline..."></textarea>
+        <label for="lmsText">วางข้อความจากหน้า Dashboard หรือหน้ารายวิชา PSU LMS</label>
+        <textarea id="lmsText" placeholder="วางข้อความรายการงาน ประกาศ หรือรายละเอียดการบ้าน..."></textarea>
       </div>
 
       <div id="modeIcs" class="hidden">
@@ -462,7 +508,7 @@
         <input id="icsFile" type="file" accept=".ics,text/calendar" />
       </div>
 
-      <button id="analyzeBtn" class="btn primary">🔄 ซิงก์จาก PSU LMS แล้วสรุปงาน</button>
+      <button id="analyzeBtn" class="btn primary">🔄 ซิงก์จาก PSU LMS แล้วสรุปรายละเอียด</button>
       <div id="status" class="status"></div>
     </section>
 
@@ -470,7 +516,7 @@
       <button class="chip active" data-filter="pending">ยังไม่เสร็จ</button>
       <button class="chip" data-filter="all">ทั้งหมด</button>
       <button class="chip" data-filter="done">เสร็จแล้ว</button>
-      <button id="clearDoneBtn" class="chip" style="margin-left:auto;color:var(--high);">ล้างที่เสร็จ</button>
+      <button id="clearDoneBtn" class="chip" style="margin-left:auto;background:#ffe4e6;">ล้างที่เสร็จ</button>
     </div>
 
     <main id="taskList" class="task-list"></main>
@@ -495,6 +541,7 @@
     const statusEl = document.getElementById('status');
     const analyzeBtn = document.getElementById('analyzeBtn');
     const taskList = document.getElementById('taskList');
+    const mascotSpeech = document.getElementById('mascotSpeech');
 
     apiKeyEl.value = localStorage.getItem(K_KEY) || '';
     const savedModel = localStorage.getItem(K_MODEL) || 'auto';
@@ -523,7 +570,7 @@
       localStorage.setItem(K_LMS_URL, lmsUrlEl.value.trim());
       localStorage.setItem(K_PROXY, proxyUrlEl.value.trim().replace(/\/+$/, ''));
       settingsCard.classList.add('hidden');
-      setStatus('บันทึกการตั้งค่าแล้ว', 'ok');
+      setStatus('บันทึกการตั้งค่าแล้ว!', 'ok');
     });
 
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -535,8 +582,8 @@
         document.getElementById('modePaste').classList.toggle('hidden', inputMode !== 'paste');
         document.getElementById('modeIcs').classList.toggle('hidden', inputMode !== 'ics');
         analyzeBtn.textContent = inputMode === 'sync'
-          ? '🔄 ซิงก์จาก PSU LMS แล้วสรุปงาน'
-          : '✨ ให้ Gemini สรุปงานที่ต้องส่ง';
+          ? '🔄 ซิงก์จาก PSU LMS แล้วสรุปรายละเอียด'
+          : '✨ ให้ Gemini แกะรายละเอียดงาน';
       });
     });
 
@@ -573,7 +620,7 @@
           }
           const text = await res.text();
           if (text.includes('BEGIN:VCALENDAR')) return text;
-          lastErr = 'ลิงก์ที่ได้ไม่ใช่ไฟล์ปฏิทิน .ics (เช็กลิงก์ Get calendar URL อีกครั้ง)';
+          lastErr = 'ลิงก์ที่ได้ไม่ใช่ไฟล์ปฏิทิน .ics';
         } catch (e) {
           lastErr = e.message || lastErr;
         }
@@ -600,24 +647,26 @@
         ? await pickAvailableModel(apiKey)
         : model;
 
-      const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle)
+      const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle) อย่างละเอียดและเข้าใจง่าย
 เวลาปัจจุบัน: ${new Date().toISOString()}
 
-จงอ่านข้อมูลด้านล่างแล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง" (เฉพาะที่ยังไม่เลยกำหนดไปนานเกิน 7 วัน) ออกมาเป็น JSON array เท่านั้น
+จงอ่านข้อมูลด้านล่าง (รวมถึง SUMMARY, DESCRIPTION, CATEGORIES, DTSTART, DTEND) แล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง" (ที่ยังไม่เลยกำหนดไปนานเกิน 7 วัน) ออกมาเป็น JSON array เท่านั้น
 รูปแบบแต่ละรายการ:
 [
   {
-    "title": "ชื่องานสั้นๆ ชัดเจน",
-    "course": "ชื่อวิชา (ถ้าไม่เห็นให้ใส่ ไม่ระบุวิชา)",
-    "dueDate": "YYYY-MM-DD HH:mm (ถ้าไม่เห็นเวลาให้ใส่ YYYY-MM-DD 23:59 หรือถ้าไม่เห็นวันส่งให้ใส่ ไม่ระบุ)",
+    "title": "ชื่องานชัดเจน",
+    "course": "รหัสวิชาและชื่อวิชาเต็ม (ดึงจาก CATEGORIES หรือเนื้อหา ถ้าไม่เห็นใส่ ไม่ระบุวิชา)",
+    "type": "การบ้าน | ควิซ | โปรเจกต์ | ส่งไฟล์ | กิจกรรม",
+    "dueDate": "YYYY-MM-DD HH:mm (แปลงเป็นเวลาไทย +07:00 ถ้าไม่เห็นเวลาใส่ YYYY-MM-DD 23:59 หรือไม่ระบุ)",
     "priority": "high | medium | low",
-    "summary": "สรุปสั้นๆ 1 ประโยคว่าต้องทำอะไรส่ง"
+    "details": "สรุปรายละเอียดงานให้ครบถ้วนจาก DESCRIPTION เช่น อาจารย์ให้ทำอะไร หัวข้ออะไร ส่งไฟล์แบบไหน เงื่อนไขสำคัญคืออะไร (2-4 ประโยคชัดเจน ภาษาไทยอ่านง่าย)",
+    "checklist": ["ขั้นตอนย่อยที่ 1 ที่ต้องทำ", "ขั้นตอนย่อยที่ 2 ก่อนส่ง"]
   }
 ]
 ถ้าไม่มีงานเลยให้คืนค่า []
 
 ข้อมูลจาก PSU LMS:
-${rawContent.slice(0, 22000)}`;
+${rawContent.slice(0, 26000)}`;
 
       const requestModel = async m => {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -651,11 +700,12 @@ ${rawContent.slice(0, 22000)}`;
       const model = localStorage.getItem(K_MODEL) || modelEl.value;
       if (!apiKey) {
         settingsCard.classList.remove('hidden');
-        setStatus('กรุณาใส่ Gemini API Key ก่อนครับ', 'error');
+        setStatus('กรุณาใส่ Gemini API Key ก่อนนะ!', 'error');
         return;
       }
 
       analyzeBtn.disabled = true;
+      mascotSpeech.textContent = 'กำลังจดรายละเอียดงานให้อยู่นะ... ✏️';
       try {
         let rawContent = '';
         if (inputMode === 'sync') {
@@ -663,10 +713,10 @@ ${rawContent.slice(0, 22000)}`;
           const proxyUrl = localStorage.getItem(K_PROXY) || proxyUrlEl.value.trim().replace(/\/+$/, '');
           if (!lmsUrl) {
             settingsCard.classList.remove('hidden');
-            setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS ในตั้งค่าก่อนครับ', 'error');
+            setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS ในตั้งค่าก่อนนะ!', 'error');
             return;
           }
-          setStatus('กำลังดึงข้อมูลล่าสุดจาก PSU LMS...');
+          setStatus('กำลังดึงปฏิทินล่าสุดจาก PSU LMS...');
           rawContent = await fetchLmsCalendar(lmsUrl, proxyUrl);
         } else if (inputMode === 'paste') {
           rawContent = document.getElementById('lmsText').value.trim();
@@ -676,28 +726,40 @@ ${rawContent.slice(0, 22000)}`;
         }
 
         if (!rawContent) {
-          setStatus('ยังไม่มีข้อมูลสำหรับสรุปครับ', 'error');
+          setStatus('ยังไม่มีข้อมูลสำหรับสรุปเลย', 'error');
           return;
         }
 
-        setStatus('กำลังให้ Gemini สรุปรายการงาน...');
+        setStatus('กำลังให้ Gemini แกะรายละเอียดงาน...');
         const found = await callGemini(apiKey, model, rawContent);
         if (!Array.isArray(found) || found.length === 0) {
-          setStatus('ไม่พบงานที่ต้องส่งในช่วงนี้', 'ok');
+          setStatus('เย้! ไม่พบงานที่ต้องส่งในช่วงนี้เลย', 'ok');
+          mascotSpeech.textContent = 'ว่างแล้ว! พักผ่อนได้เต็มที่เลย~ 🍡';
           return;
         }
 
         let added = 0;
+        let updated = 0;
         for (const item of found) {
-          const dup = tasks.some(t => t.title === item.title && t.course === item.course);
-          if (!dup && item.title) {
+          if (!item.title) continue;
+          const existing = tasks.find(t => t.title === item.title && t.course === (item.course || 'ไม่ระบุวิชา'));
+          if (existing) {
+            existing.type = item.type || existing.type || 'งาน';
+            existing.dueDate = item.dueDate || existing.dueDate;
+            existing.priority = ['high', 'medium', 'low'].includes(item.priority) ? item.priority : existing.priority;
+            existing.details = item.details || item.summary || existing.details || existing.summary || '';
+            existing.checklist = Array.isArray(item.checklist) ? item.checklist : (existing.checklist || []);
+            updated++;
+          } else {
             tasks.push({
               id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
               title: item.title,
               course: item.course || 'ไม่ระบุวิชา',
+              type: item.type || 'งาน',
               dueDate: item.dueDate || 'ไม่ระบุ',
               priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
-              summary: item.summary || '',
+              details: item.details || item.summary || '',
+              checklist: Array.isArray(item.checklist) ? item.checklist : [],
               done: false
             });
             added++;
@@ -705,13 +767,26 @@ ${rawContent.slice(0, 22000)}`;
         }
         saveTasks();
         render();
-        setStatus(`ซิงก์สำเร็จ! เพิ่มงานใหม่ ${added} รายการ (พบทั้งหมด ${found.length})`, 'ok');
+        setStatus(`ซิงก์เสร็จแล้ว! เพิ่มใหม่ ${added} อัปเดตรายละเอียด ${updated} รายการ`, 'ok');
       } catch (err) {
         setStatus(err.message || 'เกิดข้อผิดพลาด', 'error');
+        mascotSpeech.textContent = 'อุ๊ย! ติดขัดนิดหน่อย ลองดูข้อความสีแดงนะ';
       } finally {
         analyzeBtn.disabled = false;
       }
     });
+
+    function getCountdown(dueDate) {
+      if (!dueDate || dueDate === 'ไม่ระบุ') return '';
+      const due = new Date(dueDate.replace(' ', 'T')).getTime();
+      if (isNaN(due)) return '';
+      const diff = due - Date.now();
+      const abs = Math.abs(diff);
+      const hrs = Math.floor(abs / 3600000);
+      const days = Math.floor(hrs / 24);
+      const label = days > 0 ? `${days} วัน ${hrs % 24} ชม.` : `${hrs} ชม.`;
+      return diff < 0 ? `เลยมา ${label}` : `เหลือ ${label}`;
+    }
 
     function downloadIcs(id) {
       const t = tasks.find(x => x.id === id);
@@ -721,12 +796,13 @@ ${rawContent.slice(0, 22000)}`;
       const pad = n => String(n).padStart(2, '0');
       const fmt = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
       const end = new Date(dt.getTime() + 1800000);
+      const desc = (t.details || t.summary || 'งานจาก PSU LMS').replace(/\n/g, '\\n');
       const ics = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
         'BEGIN:VEVENT',
         `SUMMARY:${t.title} (${t.course})`,
-        `DESCRIPTION:${t.summary || 'งานจาก PSU LMS'}`,
+        `DESCRIPTION:${desc}`,
         `DTSTART:${fmt(dt)}`,
         `DTEND:${fmt(end)}`,
         'BEGIN:VALARM',
@@ -758,35 +834,56 @@ ${rawContent.slice(0, 22000)}`;
       document.getElementById('statHigh').textContent = high.length;
       document.getElementById('statDone').textContent = done.length;
 
+      if (pending.length === 0) {
+        mascotSpeech.textContent = 'เคลียร์งานหมดแล้ว เก่งมากเลย! 🌟';
+      } else if (high.length > 0) {
+        mascotSpeech.textContent = `มีงานด่วน ${high.length} ชิ้นนะ สู้ๆ! 💪`;
+      } else {
+        mascotSpeech.textContent = `เหลืองานอีก ${pending.length} ชิ้น ค่อยๆ ทำนะ ✏️`;
+      }
+
       let list = [...tasks];
       if (currentFilter === 'pending') list = pending;
       if (currentFilter === 'done') list = done;
 
       if (list.length === 0) {
-        taskList.innerHTML = '<div class="empty">ยังไม่มีรายการงาน กดปุ่มซิงก์ด้านบนได้เลย</div>';
+        taskList.innerHTML = '<div class="empty">ยังไม่มีงานในหน้านี้ ลองกดปุ่มซิงก์ด้านบนดูนะ 🐾</div>';
         return;
       }
 
-      const prioText = { high: 'ด่วน', medium: 'ปกติ', low: 'ชิลๆ' };
+      const prioText = { high: 'ด่วนมาก!', medium: 'ปกติ', low: 'ชิลๆ' };
 
-      taskList.innerHTML = list.map(t => `
-        <div class="task-card ${t.done ? 'done' : ''}">
-          <button class="check-btn" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
-          <div class="task-body">
-            <div class="task-top">
-              <span class="task-title">${esc(t.title)}</span>
-              <span class="prio-pill ${t.priority}">${prioText[t.priority] || 'ปกติ'}</span>
-            </div>
-            ${t.summary ? `<div class="task-summary">${esc(t.summary)}</div>` : ''}
-            <div class="task-meta">
-              <span class="badge">📚 ${esc(t.course)}</span>
-              <span class="badge">⏰ ${esc(t.dueDate)}</span>
-              <button class="cal-btn" onclick="downloadIcs('${t.id}')">+ ปฏิทิน iPhone</button>
+      taskList.innerHTML = list.map(t => {
+        const detailText = t.details || t.summary || 'ยังไม่มีรายละเอียดเพิ่มเติม (ลองกดซิงก์ใหม่อีกครั้งเพื่อดึงรายละเอียด)';
+        const cd = !t.done ? getCountdown(t.dueDate) : '';
+        const checklistHtml = Array.isArray(t.checklist) && t.checklist.length > 0
+          ? `<ul class="sub-list">${t.checklist.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`
+          : '';
+
+        return `
+          <div class="task-card ${t.done ? 'done' : ''}">
+            <div class="task-head">
+              <button class="check-btn" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+              <div class="task-body">
+                <div class="task-tags">
+                  <span class="pill ${t.priority}">${prioText[t.priority] || 'ปกติ'}</span>
+                  ${t.type ? `<span class="pill type">${esc(t.type)}</span>` : ''}
+                  ${cd ? `<span class="pill countdown">⏳ ${esc(cd)}</span>` : ''}
+                </div>
+                <div class="task-title">${esc(t.title)}</div>
+                <div class="task-course">📚 ${esc(t.course)}</div>
+                <div class="task-details">${esc(detailText)}</div>
+                ${checklistHtml}
+                <div class="task-footer">
+                  <span class="due-text">⏰ ส่ง: ${esc(t.dueDate)}</span>
+                  <button class="cal-btn" onclick="downloadIcs('${t.id}')">+ ปฏิทิน iPhone</button>
+                </div>
+              </div>
+              <button class="del-btn" onclick="delTask('${t.id}')" title="ลบ">✕</button>
             </div>
           </div>
-          <button class="del-btn" onclick="delTask('${t.id}')">✕</button>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     window.toggleTask = id => {
