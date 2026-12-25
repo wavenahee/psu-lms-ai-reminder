@@ -399,17 +399,29 @@
     });
 
     async function fetchLmsCalendar(lmsUrl, proxyUrl) {
-      const fetchUrl = proxyUrl
-        ? `${proxyUrl}/?url=${encodeURIComponent(lmsUrl)}`
-        : `https://corsproxy.io/?url=${encodeURIComponent(lmsUrl)}`;
+      const candidates = proxyUrl
+        ? [`${proxyUrl}/?url=${encodeURIComponent(lmsUrl)}`]
+        : [
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(lmsUrl)}`,
+            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(lmsUrl)}`
+          ];
 
-      const res = await fetch(fetchUrl);
-      if (!res.ok) throw new Error(`ดึงปฏิทิน LMS ไม่สำเร็จ (HTTP ${res.status})`);
-      const text = await res.text();
-      if (!text.includes('BEGIN:VCALENDAR')) {
-        throw new Error('ลิงก์ที่ได้ไม่ใช่ไฟล์ปฏิทิน .ics (เช็กลิงก์ Get calendar URL อีกครั้ง)');
+      let lastErr = 'ดึงปฏิทิน LMS ไม่สำเร็จ';
+      for (const fetchUrl of candidates) {
+        try {
+          const res = await fetch(fetchUrl);
+          if (!res.ok) {
+            lastErr = `ดึงปฏิทิน LMS ไม่สำเร็จ (HTTP ${res.status})`;
+            continue;
+          }
+          const text = await res.text();
+          if (text.includes('BEGIN:VCALENDAR')) return text;
+          lastErr = 'ลิงก์ที่ได้ไม่ใช่ไฟล์ปฏิทิน .ics (เช็กลิงก์ Get calendar URL อีกครั้ง)';
+        } catch (e) {
+          lastErr = e.message || lastErr;
+        }
       }
-      return text;
+      throw new Error(lastErr);
     }
 
     async function callGemini(apiKey, model, rawContent) {
