@@ -550,10 +550,20 @@
     const K_MODEL = 'psu_webapp_gemini_model';
     const K_LMS_URL = 'psu_webapp_lms_url';
     const K_PROXY = 'psu_webapp_proxy_url';
+    const K_ICS_HASH = 'psu_webapp_last_ics_hash';
 
     let tasks = JSON.parse(localStorage.getItem(K_TASKS) || '[]');
     let currentFilter = 'pending';
     let inputMode = 'sync';
+    let isSyncing = false;
+
+    function simpleHash(str) {
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h + str.charCodeAt(i)) | 0;
+      }
+      return String(h);
+    }
 
     const settingsCard = document.getElementById('settingsCard');
     const apiKeyEl = document.getElementById('apiKey');
@@ -719,29 +729,44 @@ ${rawContent.slice(0, 26000)}`;
       return JSON.parse(text);
     }
 
-    analyzeBtn.addEventListener('click', async () => {
+    async function runSync(isAuto = false) {
+      if (isSyncing) return;
       const apiKey = localStorage.getItem(K_KEY) || apiKeyEl.value.trim();
       const model = localStorage.getItem(K_MODEL) || modelEl.value;
       if (!apiKey) {
-        settingsCard.classList.remove('hidden');
-        setStatus('กรุณาใส่ Gemini API Key ก่อนนะ!', 'error');
+        if (!isAuto) {
+          settingsCard.classList.remove('hidden');
+          setStatus('กรุณาใส่ Gemini API Key ก่อนนะ!', 'error');
+        }
         return;
       }
 
+      isSyncing = true;
       analyzeBtn.disabled = true;
-      mascotSpeech.textContent = 'กำลังจดรายละเอียดงานให้อยู่นะ... ✏️';
+      if (!isAuto) mascotSpeech.textContent = 'กำลังจดรายละเอียดงานให้อยู่นะ... ✏️';
       try {
         let rawContent = '';
-        if (inputMode === 'sync') {
+        if (isAuto || inputMode === 'sync') {
           const lmsUrl = localStorage.getItem(K_LMS_URL) || lmsUrlEl.value.trim();
           const proxyUrl = localStorage.getItem(K_PROXY) || proxyUrlEl.value.trim().replace(/\/+$/, '');
           if (!lmsUrl) {
-            settingsCard.classList.remove('hidden');
-            setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS ในตั้งค่าก่อนนะ!', 'error');
+            if (!isAuto) {
+              settingsCard.classList.remove('hidden');
+              setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS ในตั้งค่าก่อนนะ!', 'error');
+            }
             return;
           }
-          setStatus('กำลังดึงปฏิทินล่าสุดจาก PSU LMS...');
+          if (!isAuto) setStatus('กำลังดึงปฏิทินล่าสุดจาก PSU LMS...');
           rawContent = await fetchLmsCalendar(lmsUrl, proxyUrl);
+
+          const hash = simpleHash(rawContent);
+          const lastHash = localStorage.getItem(K_ICS_HASH);
+          if (isAuto && lastHash && hash === lastHash && tasks.length > 0) {
+            const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            setStatus(`เช็กอัตโนมัติเมื่อ ${tStr} (ยังไม่มีงานใหม่)`, 'ok');
+            return;
+          }
+          localStorage.setItem(K_ICS_HASH, hash);
         } else if (inputMode === 'paste') {
           rawContent = document.getElementById('lmsText').value.trim();
         } else {
@@ -750,11 +775,11 @@ ${rawContent.slice(0, 26000)}`;
         }
 
         if (!rawContent) {
-          setStatus('ยังไม่มีข้อมูลสำหรับสรุปเลย', 'error');
+          if (!isAuto) setStatus('ยังไม่มีข้อมูลสำหรับสรุปเลย', 'error');
           return;
         }
 
-        setStatus('กำลังให้ Gemini แกะรายละเอียดงาน...');
+        setStatus('พบข้อมูลใหม่! กำลังให้ Gemini แกะรายละเอียดงาน...');
         const found = await callGemini(apiKey, model, rawContent);
         if (!Array.isArray(found) || found.length === 0) {
           setStatus('เย้! ไม่พบงานที่ต้องส่งในช่วงนี้เลย', 'ok');
@@ -803,14 +828,26 @@ ${rawContent.slice(0, 26000)}`;
         }
         saveTasks();
         render();
-        setStatus(`ซิงก์เสร็จแล้ว! เพิ่มใหม่ ${added} อัปเดตรายละเอียด ${updated} รายการ`, 'ok');
+        const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        setStatus(`ซิงก์สำเร็จ (${tStr}) เพิ่มใหม่ ${added} อัปเดต ${updated} รายการ`, 'ok');
       } catch (err) {
-        setStatus(err.message || 'เกิดข้อผิดพลาด', 'error');
-        mascotSpeech.textContent = 'อุ๊ย! ติดขัดนิดหน่อย ลองดูข้อความสีแดงนะ';
+        if (!isAuto) {
+          setStatus(err.message || 'เกิดข้อผิดพลาด', 'error');
+          mascotSpeech.textContent = 'อุ๊ย! ติดขัดนิดหน่อย ลองดูข้อความสีแดงนะ';
+        }
       } finally {
+        isSyncing = false;
         analyzeBtn.disabled = false;
       }
-    });
+    }
+
+    analyzeBtn.addEventListener('click', () => runSync(false));
+
+    // Auto-sync on load + every 60 seconds while tab is visible
+    setTimeout(() => runSync(true), 1500);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') runSync(true);
+    }, 60000);
 
     function getCountdown(dueDate) {
       if (!dueDate || dueDate === 'ไม่ระบุ') return '';
