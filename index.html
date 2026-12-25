@@ -506,6 +506,68 @@
       font-weight: 700;
       color: var(--ink-soft);
     }
+
+    /* Sidebar Extra Widgets (fill empty space nicely on iPad & mobile) */
+    .widget-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .next-up-card {
+      background: #fff5f7;
+    }
+
+    .next-up-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+
+    .next-up-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 8px;
+    }
+
+    .pomo-card {
+      background: #f0f9ff;
+      text-align: center;
+    }
+
+    .pomo-time {
+      font-size: 2rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      margin: 4px 0 8px;
+      color: var(--ink);
+    }
+
+    .pomo-btns {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .pomo-btns .chip {
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    .note-card {
+      background: #fffbe6;
+    }
+
+    .note-card textarea {
+      background: #fffdf4;
+      min-height: 74px;
+      margin-bottom: 0;
+      font-size: 0.84rem;
+    }
   </style>
 </head>
 <body>
@@ -623,6 +685,38 @@
 
           <button id="analyzeBtn" class="btn primary">🔄 ซิงก์จาก PSU LMS แล้วสรุปรายละเอียด</button>
           <div id="status" class="status"></div>
+        </section>
+
+        <!-- Next Up Spotlight -->
+        <section id="nextUpCard" class="card next-up-card">
+          <div class="widget-title">
+            <span>🔥 งานที่ใกล้ถึงที่สุด</span>
+            <span id="nextUpBadge" class="pill high">ด่วน</span>
+          </div>
+          <div id="nextUpBody" class="next-up-meta">ยังไม่มีงานค้าง พักผ่อนได้เลย~ 🍡</div>
+        </section>
+
+        <!-- Cute Pomodoro Focus Timer -->
+        <section class="card pomo-card">
+          <div class="widget-title">
+            <span>🍅 โหมดโฟกัสทำการบ้าน</span>
+            <span id="pomoModeLabel" class="pill type">โฟกัส 25 นาที</span>
+          </div>
+          <div id="pomoDisplay" class="pomo-time">25:00</div>
+          <div class="pomo-btns">
+            <button id="pomoStartBtn" class="chip" style="background:var(--butter);">▶ เริ่ม</button>
+            <button id="pomoResetBtn" class="chip">↺ รีเซ็ต</button>
+            <button id="pomoSwitchBtn" class="chip" style="background:var(--mint);">☕ พัก 5 วิ/นาที</button>
+          </div>
+        </section>
+
+        <!-- Quick Sticky Note -->
+        <section class="card note-card">
+          <div class="widget-title">
+            <span>📝 โน้ตกันลืม</span>
+            <span style="font-size:0.72rem;color:var(--ink-soft);">บันทึกอัตโนมัติ</span>
+          </div>
+          <textarea id="quickNote" placeholder="จดสูตร โน้ตสั้นๆ หรือสิ่งที่ต้องถามอาจารย์ไว้ตรงนี้ได้เลย..."></textarea>
         </section>
       </aside>
 
@@ -1016,6 +1110,31 @@ ${rawContent.slice(0, 26000)}`;
       document.getElementById('statHigh').textContent = high.length;
       document.getElementById('statDone').textContent = done.length;
 
+      // Update Next Up spotlight card
+      const nextUpBody = document.getElementById('nextUpBody');
+      const nextUpBadge = document.getElementById('nextUpBadge');
+      const sortedPending = [...pending].sort((a, b) => {
+        const ta = new Date((a.dueDate || '').replace(' ', 'T')).getTime();
+        const tb = new Date((b.dueDate || '').replace(' ', 'T')).getTime();
+        if (isNaN(ta) && isNaN(tb)) return 0;
+        if (isNaN(ta)) return 1;
+        if (isNaN(tb)) return -1;
+        return ta - tb;
+      });
+      if (sortedPending.length > 0) {
+        const top = sortedPending[0];
+        const topCd = getCountdown(top.dueDate);
+        nextUpBadge.textContent = topCd || 'ใกล้ถึงแล้ว';
+        nextUpBody.innerHTML = `
+          <div class="next-up-title">${esc(top.title)}</div>
+          <div class="next-up-meta">📚 ${esc(top.course)}<br>⏰ ${esc(top.dueDate)}</div>
+          <a class="lms-btn" href="${esc(top.lmsLink || 'https://lms.psu.ac.th/my/')}" target="_blank" rel="noopener">🔗 เปิดหน้างานนี้บน LMS</a>
+        `;
+      } else {
+        nextUpBadge.textContent = 'ว่างแล้ว!';
+        nextUpBody.textContent = 'ไม่มีงานค้างแล้ว พักผ่อนได้เต็มที่เลย~ 🍡';
+      }
+
       if (pending.length === 0) {
         mascotSpeech.textContent = 'เคลียร์งานหมดแล้ว เก่งมากเลย! 🌟';
       } else if (high.length > 0) {
@@ -1100,6 +1219,71 @@ ${rawContent.slice(0, 26000)}`;
     };
 
     window.downloadIcs = downloadIcs;
+
+    // Quick Sticky Note (auto-saved)
+    const quickNoteEl = document.getElementById('quickNote');
+    quickNoteEl.value = localStorage.getItem('psu_webapp_quick_note') || '';
+    quickNoteEl.addEventListener('input', () => {
+      localStorage.setItem('psu_webapp_quick_note', quickNoteEl.value);
+    });
+
+    // Pomodoro Focus Timer
+    let pomoIsBreak = false;
+    let pomoSeconds = 25 * 60;
+    let pomoTimer = null;
+    const pomoDisplay = document.getElementById('pomoDisplay');
+    const pomoStartBtn = document.getElementById('pomoStartBtn');
+    const pomoResetBtn = document.getElementById('pomoResetBtn');
+    const pomoSwitchBtn = document.getElementById('pomoSwitchBtn');
+    const pomoModeLabel = document.getElementById('pomoModeLabel');
+
+    function renderPomo() {
+      const m = String(Math.floor(pomoSeconds / 60)).padStart(2, '0');
+      const s = String(pomoSeconds % 60).padStart(2, '0');
+      pomoDisplay.textContent = `${m}:${s}`;
+      pomoModeLabel.textContent = pomoIsBreak ? 'พักเบรก 5 นาที' : 'โฟกัส 25 นาที';
+      pomoSwitchBtn.textContent = pomoIsBreak ? '✏️ โหมดโฟกัส' : '☕ พัก 5 นาที';
+    }
+
+    pomoStartBtn.addEventListener('click', () => {
+      if (pomoTimer) {
+        clearInterval(pomoTimer);
+        pomoTimer = null;
+        pomoStartBtn.textContent = '▶ เริ่ม';
+        return;
+      }
+      pomoStartBtn.textContent = '⏸ พักไว้';
+      pomoTimer = setInterval(() => {
+        if (pomoSeconds > 0) {
+          pomoSeconds--;
+          renderPomo();
+        } else {
+          clearInterval(pomoTimer);
+          pomoTimer = null;
+          pomoStartBtn.textContent = '▶ เริ่ม';
+          mascotSpeech.textContent = pomoIsBreak ? 'หมดเวลาพักแล้ว ลุยต่อกันเถอะ! ✨' : 'เก่งมาก! ครบ 25 นาทีแล้ว พักดื่มน้ำหน่อยนะ 🍡';
+        }
+      }, 1000);
+    });
+
+    pomoResetBtn.addEventListener('click', () => {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+      pomoSeconds = pomoIsBreak ? 5 * 60 : 25 * 60;
+      pomoStartBtn.textContent = '▶ เริ่ม';
+      renderPomo();
+    });
+
+    pomoSwitchBtn.addEventListener('click', () => {
+      clearInterval(pomoTimer);
+      pomoTimer = null;
+      pomoIsBreak = !pomoIsBreak;
+      pomoSeconds = pomoIsBreak ? 5 * 60 : 25 * 60;
+      pomoStartBtn.textContent = '▶ เริ่ม';
+      renderPomo();
+    });
+
+    renderPomo();
     render();
   </script>
 </body>
