@@ -672,7 +672,7 @@
       const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle) อย่างละเอียดและเข้าใจง่าย
 เวลาปัจจุบัน: ${new Date().toISOString()}
 
-จงอ่านข้อมูลด้านล่าง (รวมถึง SUMMARY, DESCRIPTION, CATEGORIES, DTSTART, DTEND) แล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง" (ที่ยังไม่เลยกำหนดไปนานเกิน 7 วัน) ออกมาเป็น JSON array เท่านั้น
+จงอ่านข้อมูลด้านล่าง (รวมถึง SUMMARY, DESCRIPTION, CATEGORIES, DTSTART, DTEND) แล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง ที่ยังไม่เลยกำหนดส่ง (เวลาส่งอยู่หลังเวลาปัจจุบันเท่านั้น)" ออกมาเป็น JSON array เท่านั้น ห้ามใส่งานที่เลยกำหนดส่งไปแล้ว
 รูปแบบแต่ละรายการ:
 [
   {
@@ -761,6 +761,14 @@ ${rawContent.slice(0, 26000)}`;
           mascotSpeech.textContent = 'ว่างแล้ว! พักผ่อนได้เต็มที่เลย~ 🍡';
           return;
         }
+
+        const nowMs = Date.now();
+        tasks = tasks.filter(t => {
+          if (t.done) return true;
+          if (!t.dueDate || t.dueDate === 'ไม่ระบุ') return true;
+          const ms = new Date(t.dueDate.replace(' ', 'T')).getTime();
+          return isNaN(ms) || ms >= nowMs;
+        });
 
         let added = 0;
         let updated = 0;
