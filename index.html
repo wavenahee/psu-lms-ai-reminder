@@ -391,7 +391,7 @@
       color: var(--ink);
     }
 
-    .cal-btn {
+    .cal-btn, .lms-btn {
       font-size: 0.76rem;
       font-weight: 800;
       color: var(--ink);
@@ -400,6 +400,28 @@
       border-radius: 10px;
       padding: 4px 10px;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .lms-btn { background: var(--peach); }
+
+    .attach-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 6px 0 8px;
+    }
+
+    .attach-link {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink);
+      background: #fff3b0;
+      border: 1.8px solid var(--ink);
+      border-radius: 9px;
+      padding: 3px 9px;
+      text-decoration: none;
     }
 
     .del-btn {
@@ -660,7 +682,9 @@
     "dueDate": "YYYY-MM-DD HH:mm (แปลงเป็นเวลาไทย +07:00 ถ้าไม่เห็นเวลาใส่ YYYY-MM-DD 23:59 หรือไม่ระบุ)",
     "priority": "high | medium | low",
     "details": "สรุปรายละเอียดงานให้ครบถ้วนจาก DESCRIPTION เช่น อาจารย์ให้ทำอะไร หัวข้ออะไร ส่งไฟล์แบบไหน เงื่อนไขสำคัญคืออะไร (2-4 ประโยคชัดเจน ภาษาไทยอ่านง่าย)",
-    "checklist": ["ขั้นตอนย่อยที่ 1 ที่ต้องทำ", "ขั้นตอนย่อยที่ 2 ก่อนส่ง"]
+    "checklist": ["ขั้นตอนย่อยที่ 1 ที่ต้องทำ", "ขั้นตอนย่อยที่ 2 ก่อนส่ง"],
+    "attachments": [{"name": "ชื่อไฟล์หรือลิงก์ที่กล่าวถึง (ถ้ามี)", "url": "ลิงก์ URL (ถ้ามี ไม่งั้นใส่ค่าว่าง)"}],
+    "lmsLink": "ลิงก์หน้างานบน PSU LMS (ถ้าเห็นในข้อมูล ไม่งั้นใส่ https://lms.psu.ac.th/my/)"
   }
 ]
 ถ้าไม่มีงานเลยให้คืนค่า []
@@ -749,6 +773,8 @@ ${rawContent.slice(0, 26000)}`;
             existing.priority = ['high', 'medium', 'low'].includes(item.priority) ? item.priority : existing.priority;
             existing.details = item.details || item.summary || existing.details || existing.summary || '';
             existing.checklist = Array.isArray(item.checklist) ? item.checklist : (existing.checklist || []);
+            existing.attachments = Array.isArray(item.attachments) ? item.attachments : (existing.attachments || []);
+            existing.lmsLink = item.lmsLink || existing.lmsLink || 'https://lms.psu.ac.th/my/';
             updated++;
           } else {
             tasks.push({
@@ -760,6 +786,8 @@ ${rawContent.slice(0, 26000)}`;
               priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
               details: item.details || item.summary || '',
               checklist: Array.isArray(item.checklist) ? item.checklist : [],
+              attachments: Array.isArray(item.attachments) ? item.attachments : [],
+              lmsLink: item.lmsLink || 'https://lms.psu.ac.th/my/',
               done: false
             });
             added++;
@@ -859,6 +887,12 @@ ${rawContent.slice(0, 26000)}`;
         const checklistHtml = Array.isArray(t.checklist) && t.checklist.length > 0
           ? `<ul class="sub-list">${t.checklist.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`
           : '';
+        const attachHtml = Array.isArray(t.attachments) && t.attachments.length > 0
+          ? `<div class="attach-list">${t.attachments.map(a => a.url
+              ? `<a class="attach-link" href="${esc(a.url)}" target="_blank" rel="noopener">📎 ${esc(a.name || 'ไฟล์แนบ')}</a>`
+              : `<span class="attach-link">📎 ${esc(a.name)}</span>`).join('')}</div>`
+          : '';
+        const lmsUrl = t.lmsLink || 'https://lms.psu.ac.th/my/';
 
         return `
           <div class="task-card ${t.done ? 'done' : ''}">
@@ -874,9 +908,13 @@ ${rawContent.slice(0, 26000)}`;
                 <div class="task-course">📚 ${esc(t.course)}</div>
                 <div class="task-details">${esc(detailText)}</div>
                 ${checklistHtml}
+                ${attachHtml}
                 <div class="task-footer">
                   <span class="due-text">⏰ ส่ง: ${esc(t.dueDate)}</span>
-                  <button class="cal-btn" onclick="downloadIcs('${t.id}')">+ ปฏิทิน iPhone</button>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <a class="lms-btn" href="${esc(lmsUrl)}" target="_blank" rel="noopener">🔗 เปิด LMS</a>
+                    <button class="cal-btn" onclick="downloadIcs('${t.id}')">+ ปฏิทิน</button>
+                  </div>
                 </div>
               </div>
               <button class="del-btn" onclick="delTask('${t.id}')" title="ลบ">✕</button>
