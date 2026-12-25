@@ -1,0 +1,10 @@
+{
+  "name": "PSU LMS AI Task Reminder",
+  "short_name": "LMS AI",
+  "description": "เว็บแอปสรุปงานและเตือนกำหนดส่งจาก PSU LMS ด้วย Gemini AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "th"
+}

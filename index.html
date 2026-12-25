@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PSU LMS AI Reminder</title>
+  <meta name="description" content="เว็บแอปสรุปงานและเตือนกำหนดส่งจาก PSU LMS ด้วย Gemini AI รองรับการเพิ่มลงหน้าจอโฮม iOS" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="PSU LMS AI Reminder" />
+  <meta property="og:description" content="สรุปงานและเตือนกำหนดส่งจาก PSU LMS ด้วย Gemini AI" />
+  <meta name="twitter:card" content="summary" />
+
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LMS AI" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --high: #f43f5e;
+      --medium: #f59e0b;
+      --low: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    h1 { font-size: 1.35rem; font-weight: 700; }
+    .sub { font-size: 0.82rem; color: var(--muted); }
+
+    .icon-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .hidden { display: none; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn.primary { background: var(--accent); color: #0f172a; }
+    .btn.primary:disabled { opacity: 0.55; cursor: wait; }
+    .btn.secondary { background: #334155; color: var(--text); }
+
+    .status {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status.error { color: var(--high); }
+    .status.ok { color: var(--low); }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .task-card.high { border-left-color: var(--high); }
+    .task-card.medium { border-left-color: var(--medium); }
+    .task-card.low { border-left-color: var(--low); }
+    .task-card.done { opacity: 0.55; }
+    .task-card.done .task-title { text-decoration: line-through; }
+
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 7px;
+      border: 2px solid var(--muted);
+      background: transparent;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .task-card.done .check-btn {
+      background: var(--low);
+      border-color: var(--low);
+    }
+
+    .task-body { flex: 1; min-width: 0; }
+    .task-title { font-size: 0.98rem; font-weight: 600; word-break: break-word; }
+    .task-summary { font-size: 0.84rem; color: #cbd5e1; margin-top: 4px; }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+
+    .cal-btn {
+      font-size: 0.76rem;
+      color: var(--accent);
+      background: transparent;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: 2px 9px;
+      cursor: pointer;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.05rem;
+      padding: 2px 6px;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 32px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>PSU LMS AI</h1>
+        <p class="sub">สรุปงานและเตือนส่งด้วย Gemini</p>
+      </div>
+      <button id="settingsBtn" class="icon-btn">⚙️ ตั้งค่า</button>
+    </header>
+
+    <section id="settingsCard" class="card hidden">
+      <label for="apiKey">Gemini API Key (เก็บไว้เฉพาะในเครื่องคุณ)</label>
+      <input id="apiKey" type="password" placeholder="AIza..." />
+      <label for="model">โมเดล Gemini</label>
+      <select id="model">
+        <option value="gemini-2.5-flash">gemini-2.5-flash (เร็ว/แนะนำ)</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro (ละเอียด)</option>
+      </select>
+      <button id="saveSettingsBtn" class="btn secondary">บันทึกการตั้งค่า</button>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab-btn active" data-mode="paste">วางข้อความจาก LMS</button>
+        <button class="tab-btn" data-mode="ics">อัปโหลดไฟล์ปฏิทิน (.ics)</button>
+      </div>
+
+      <div id="modePaste">
+        <label for="lmsText">ก๊อปข้อความจากหน้า Dashboard หรือหน้ารายวิชา PSU LMS มาวางตรงนี้</label>
+        <textarea id="lmsText" placeholder="วางข้อความรายการงาน ประกาศ หรือหน้า Timeline จาก PSU LMS..."></textarea>
+      </div>
+
+      <div id="modeIcs" class="hidden">
+        <label for="icsFile">เลือกไฟล์ .ics ที่ Export จากปฏิทิน PSU LMS</label>
+        <input id="icsFile" type="file" accept=".ics,text/calendar" />
+      </div>
+
+      <button id="analyzeBtn" class="btn primary">✨ ให้ Gemini สรุปงานที่ต้องส่ง</button>
+      <div id="status" class="status"></div>
+    </section>
+
+    <div class="filters">
+      <button class="chip active" data-filter="pending">ยังไม่เสร็จ</button>
+      <button class="chip" data-filter="all">ทั้งหมด</button>
+      <button class="chip" data-filter="done">เสร็จแล้ว</button>
+      <button id="clearDoneBtn" class="chip" style="margin-left:auto;color:var(--high);">ล้างที่เสร็จ</button>
+    </div>
+
+    <main id="taskList" class="task-list"></main>
+  </div>
+
+  <script>
+    const K_TASKS = 'psu_webapp_tasks_v1';
+    const K_KEY = 'psu_webapp_gemini_key';
+    const K_MODEL = 'psu_webapp_gemini_model';
+
+    let tasks = JSON.parse(localStorage.getItem(K_TASKS) || '[]');
+    let currentFilter = 'pending';
+    let inputMode = 'paste';
+
+    const settingsCard = document.getElementById('settingsCard');
+    const apiKeyEl = document.getElementById('apiKey');
+    const modelEl = document.getElementById('model');
+    const statusEl = document.getElementById('status');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const taskList = document.getElementById('taskList');
+
+    apiKeyEl.value = localStorage.getItem(K_KEY) || '';
+    modelEl.value = localStorage.getItem(K_MODEL) || 'gemini-2.5-flash';
+    if (!apiKeyEl.value) settingsCard.classList.remove('hidden');
+
+    function setStatus(msg, type = '') {
+      statusEl.textContent = msg;
+      statusEl.className = `status ${type}`;
+    }
+
+    function saveTasks() {
+      localStorage.setItem(K_TASKS, JSON.stringify(tasks));
+    }
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      settingsCard.classList.toggle('hidden');
+    });
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      localStorage.setItem(K_KEY, apiKeyEl.value.trim());
+      localStorage.setItem(K_MODEL, modelEl.value);
+      settingsCard.classList.add('hidden');
+      setStatus('บันทึกการตั้งค่าแล้ว', 'ok');
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        inputMode = btn.dataset.mode;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('modePaste').classList.toggle('hidden', inputMode !== 'paste');
+        document.getElementById('modeIcs').classList.toggle('hidden', inputMode !== 'ics');
+      });
+    });
+
+    document.querySelectorAll('.chip[data-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.chip[data-filter]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    document.getElementById('clearDoneBtn').addEventListener('click', () => {
+      tasks = tasks.filter(t => !t.done);
+      saveTasks();
+      render();
+    });
+
+    async function callGemini(apiKey, model, rawContent) {
+      const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle)
+เวลาปัจจุบัน: ${new Date().toISOString()}
+
+จงอ่านข้อมูลด้านล่างแล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง" ออกมาเป็น JSON array เท่านั้น
+รูปแบบแต่ละรายการ:
+[
+  {
+    "title": "ชื่องานสั้นๆ ชัดเจน",
+    "course": "ชื่อวิชา (ถ้าไม่เห็นให้ใส่ ไม่ระบุวิชา)",
+    "dueDate": "YYYY-MM-DD HH:mm (ถ้าไม่เห็นเวลาให้ใส่ YYYY-MM-DD 23:59 หรือถ้าไม่เห็นวันส่งให้ใส่ ไม่ระบุ)",
+    "priority": "high | medium | low",
+    "summary": "สรุปสั้นๆ 1 ประโยคว่าต้องทำอะไรส่ง"
+  }
+]
+ถ้าไม่มีงานเลยให้คืนค่า []
+
+ข้อมูลจาก PSU LMS:
+${rawContent.slice(0, 18000)}`;
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+        })
+      });
+
+      if (!res.ok) {
+        const t = await res.text();
+        throw new Error(`Gemini Error (${res.status}): ${t.slice(0, 120)}`);
+      }
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      return JSON.parse(text);
+    }
+
+    analyzeBtn.addEventListener('click', async () => {
+      const apiKey = localStorage.getItem(K_KEY) || apiKeyEl.value.trim();
+      const model = localStorage.getItem(K_MODEL) || modelEl.value;
+      if (!apiKey) {
+        settingsCard.classList.remove('hidden');
+        setStatus('กรุณาใส่ Gemini API Key ก่อนครับ', 'error');
+        return;
+      }
+
+      let rawContent = '';
+      if (inputMode === 'paste') {
+        rawContent = document.getElementById('lmsText').value.trim();
+      } else {
+        const file = document.getElementById('icsFile').files[0];
+        if (file) rawContent = await file.text();
+      }
+
+      if (!rawContent) {
+        setStatus('กรุณาวางข้อความหรือเลือกไฟล์ .ics จาก PSU LMS ก่อนครับ', 'error');
+        return;
+      }
+
+      analyzeBtn.disabled = true;
+      setStatus('กำลังส่งให้ Gemini สรุปรายการงาน...');
+      try {
+        const found = await callGemini(apiKey, model, rawContent);
+        if (!Array.isArray(found) || found.length === 0) {
+          setStatus('ไม่พบงานที่ต้องส่งในข้อมูลนี้', 'ok');
+          return;
+        }
+        let added = 0;
+        for (const item of found) {
+          const dup = tasks.some(t => t.title === item.title && t.course === item.course);
+          if (!dup && item.title) {
+            tasks.push({
+              id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+              title: item.title,
+              course: item.course || 'ไม่ระบุวิชา',
+              dueDate: item.dueDate || 'ไม่ระบุ',
+              priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
+              summary: item.summary || '',
+              done: false
+            });
+            added++;
+          }
+        }
+        saveTasks();
+        render();
+        setStatus(`สรุปเสร็จแล้ว! เพิ่มงานใหม่ ${added} รายการ`, 'ok');
+      } catch (err) {
+        setStatus(err.message || 'เกิดข้อผิดพลาด', 'error');
+      } finally {
+        analyzeBtn.disabled = false;
+      }
+    });
+
+    function downloadIcs(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      let dt = new Date(t.dueDate.replace(' ', 'T'));
+      if (isNaN(dt.getTime())) dt = new Date(Date.now() + 3600000);
+      const pad = n => String(n).padStart(2, '0');
+      const fmt = d => `${d.getUTCFullYear()}${pad(d.getUTCMonth()+1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+      const end = new Date(dt.getTime() + 1800000);
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'BEGIN:VEVENT',
+        `SUMMARY:${t.title} (${t.course})`,
+        `DESCRIPTION:${t.summary || 'งานจาก PSU LMS'}`,
+        `DTSTART:${fmt(dt)}`,
+        `DTEND:${fmt(end)}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT1H',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:ใกล้ถึงกำหนดส่ง: ${t.title}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${t.title.slice(0, 24)}.ics`;
+      a.click();
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function render() {
+      let list = [...tasks];
+      if (currentFilter === 'pending') list = list.filter(t => !t.done);
+      if (currentFilter === 'done') list = list.filter(t => t.done);
+
+      if (list.length === 0) {
+        taskList.innerHTML = '<div class="empty">ยังไม่มีรายการงาน ลองวางข้อความหรืออัปโหลดไฟล์ .ics ด้านบนได้เลย</div>';
+        return;
+      }
+
+      taskList.innerHTML = list.map(t => `
+        <div class="task-card ${t.priority} ${t.done ? 'done' : ''}">
+          <button class="check-btn" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+          <div class="task-body">
+            <div class="task-title">${esc(t.title)}</div>
+            ${t.summary ? `<div class="task-summary">${esc(t.summary)}</div>` : ''}
+            <div class="task-meta">
+              <span class="badge">${esc(t.course)}</span>
+              <span class="badge">ส่ง: ${esc(t.dueDate)}</span>
+              <button class="cal-btn" onclick="downloadIcs('${t.id}')">+ ปฏิทิน iPhone</button>
+            </div>
+          </div>
+          <button class="del-btn" onclick="delTask('${t.id}')">✕</button>
+        </div>
+      `).join('');
+    }
+
+    window.toggleTask = id => {
+      const t = tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveTasks(); render(); }
+    };
+
+    window.delTask = id => {
+      tasks = tasks.filter(x => x.id !== id);
+      saveTasks();
+      render();
+    };
+
+    window.downloadIcs = downloadIcs;
+    render();
+  </script>
+</body>
+</html>
