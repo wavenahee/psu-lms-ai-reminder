@@ -13,30 +13,41 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="LMS AI" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="manifest.webmanifest" />
 
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --border: #334155;
-      --text: #f1f5f9;
+      --bg: #090d16;
+      --surface: rgba(20, 27, 45, 0.78);
+      --surface-solid: #141b2d;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --high: #f43f5e;
-      --medium: #f59e0b;
-      --low: #10b981;
+      --accent-2: #818cf8;
+      --high: #fb7185;
+      --high-bg: rgba(251, 113, 133, 0.14);
+      --medium: #fbbf24;
+      --medium-bg: rgba(251, 191, 36, 0.14);
+      --low: #34d399;
+      --low-bg: rgba(52, 211, 153, 0.14);
+      --radius: 18px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Tahoma, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.14), transparent 40%);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
-      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
       line-height: 1.5;
     }
 
@@ -46,192 +57,314 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.28);
+    }
+
+    h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .sub { font-size: 0.78rem; color: var(--muted); }
+
+    .icon-btn {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
       margin-bottom: 16px;
     }
 
-    h1 { font-size: 1.35rem; font-weight: 700; }
-    .sub { font-size: 0.82rem; color: var(--muted); }
-
-    .icon-btn {
-      background: var(--card);
+    .stat-card {
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
+      border-radius: 15px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .card {
-      background: var(--card);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: var(--radius);
       padding: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
     }
 
     .hidden { display: none; }
 
     label {
       display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
       margin-bottom: 5px;
     }
 
     input, select, textarea {
       width: 100%;
-      background: var(--bg);
+      background: rgba(9, 13, 22, 0.72);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       margin-bottom: 10px;
       font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
     }
 
-    textarea { min-height: 105px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    textarea { min-height: 100px; resize: vertical; }
 
     .hint {
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin: -4px 0 10px;
+      margin: -4px 0 11px;
     }
 
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 6px;
+      background: rgba(9, 13, 22, 0.65);
+      padding: 4px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
       margin-bottom: 12px;
     }
 
     .tab-btn {
-      background: var(--bg);
+      background: transparent;
       color: var(--muted);
-      border: 1px solid var(--border);
+      border: none;
       border-radius: 10px;
       padding: 8px 6px;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: 0.2s;
     }
 
     .tab-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      color: var(--text);
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.35);
     }
 
     .btn {
       width: 100%;
       border: none;
-      border-radius: 11px;
-      padding: 12px;
-      font-size: 0.95rem;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
+      transition: transform 0.12s, opacity 0.2s;
     }
 
-    .btn.primary { background: var(--accent); color: #0f172a; }
+    .btn:active { transform: scale(0.985); }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #06101f;
+      box-shadow: 0 8px 22px rgba(56, 189, 248, 0.25);
+    }
+
     .btn.primary:disabled { opacity: 0.55; cursor: wait; }
-    .btn.secondary { background: #334155; color: var(--text); }
+
+    .btn.secondary {
+      background: rgba(148, 163, 184, 0.16);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
 
     .status {
       margin-top: 10px;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--muted);
-      min-height: 20px;
+      min-height: 18px;
+      text-align: center;
     }
     .status.error { color: var(--high); }
     .status.ok { color: var(--low); }
 
     .filters {
       display: flex;
-      gap: 8px;
+      gap: 7px;
       margin-bottom: 12px;
       flex-wrap: wrap;
+      align-items: center;
     }
 
     .chip {
-      background: var(--card);
+      background: var(--surface);
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
+      transition: 0.2s;
     }
 
     .chip.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-      font-weight: 600;
+      background: var(--text);
+      color: #090d16;
+      border-color: var(--text);
     }
 
-    .task-list { display: flex; flex-direction: column; gap: 10px; }
+    .task-list { display: flex; flex-direction: column; gap: 11px; }
 
     .task-card {
-      background: var(--card);
+      background: var(--surface);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px 14px;
+      border-radius: 16px;
+      padding: 14px;
       display: flex;
-      gap: 10px;
+      gap: 12px;
       align-items: flex-start;
+      transition: border-color 0.2s, transform 0.15s;
     }
 
-    .task-card.high { border-left-color: var(--high); }
-    .task-card.medium { border-left-color: var(--medium); }
-    .task-card.low { border-left-color: var(--low); }
-    .task-card.done { opacity: 0.55; }
+    .task-card:hover { border-color: var(--border-strong); }
+    .task-card.done { opacity: 0.5; }
     .task-card.done .task-title { text-decoration: line-through; }
 
     .check-btn {
       width: 24px;
       height: 24px;
       min-width: 24px;
-      border-radius: 7px;
-      border: 2px solid var(--muted);
+      border-radius: 8px;
+      border: 2px solid rgba(148, 163, 184, 0.5);
       background: transparent;
-      color: #0f172a;
-      font-weight: 700;
+      color: #06101f;
+      font-weight: 800;
+      font-size: 0.85rem;
       cursor: pointer;
-      margin-top: 2px;
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: 0.15s;
     }
 
-    .task-card.done .check-btn { background: var(--low); border-color: var(--low); }
+    .task-card.done .check-btn {
+      background: var(--low);
+      border-color: var(--low);
+    }
 
     .task-body { flex: 1; min-width: 0; }
-    .task-title { font-size: 0.98rem; font-weight: 600; word-break: break-word; }
-    .task-summary { font-size: 0.84rem; color: #cbd5e1; margin-top: 4px; }
+
+    .task-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .task-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .prio-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+    .prio-pill.high { color: var(--high); background: var(--high-bg); }
+    .prio-pill.medium { color: var(--medium); background: var(--medium-bg); }
+    .prio-pill.low { color: var(--low); background: var(--low-bg); }
+
+    .task-summary {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-top: 5px;
+    }
 
     .task-meta {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin-top: 8px;
+      margin-top: 10px;
       align-items: center;
     }
 
     .badge {
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: var(--bg);
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      background: rgba(9, 13, 22, 0.65);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 2px 9px;
+      border-radius: 8px;
+      padding: 3px 8px;
     }
 
     .cal-btn {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--accent);
-      background: transparent;
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 2px 9px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 8px;
+      padding: 3px 9px;
       cursor: pointer;
     }
 
@@ -239,30 +372,52 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 1.05rem;
+      font-size: 1rem;
       padding: 2px 6px;
+      border-radius: 8px;
       cursor: pointer;
     }
+
+    .del-btn:hover { color: var(--high); background: var(--high-bg); }
 
     .empty {
       text-align: center;
       color: var(--muted);
-      padding: 32px 16px;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      font-size: 0.9rem;
+      padding: 38px 18px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
-        <h1>PSU LMS AI</h1>
-        <p class="sub">ซิงก์และสรุปงานด้วย Gemini</p>
+      <div class="brand">
+        <div class="logo">✦</div>
+        <div>
+          <h1>PSU LMS AI</h1>
+          <p class="sub">สรุปงานและเตือนส่งอัตโนมัติ</p>
+        </div>
       </div>
       <button id="settingsBtn" class="icon-btn">⚙️ ตั้งค่า</button>
     </header>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-num" id="statPending" style="color: var(--accent);">0</div>
+        <div class="stat-label">งานที่เหลือ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statHigh" style="color: var(--high);">0</div>
+        <div class="stat-label">งานด่วน</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" id="statDone" style="color: var(--low);">0</div>
+        <div class="stat-label">เสร็จแล้ว</div>
+      </div>
+    </section>
 
     <section id="settingsCard" class="card hidden">
       <label for="apiKey">Gemini API Key (เก็บไว้เฉพาะในเครื่องคุณ)</label>
@@ -276,12 +431,12 @@
       </select>
 
       <label for="lmsUrl">ลิงก์ปฏิทิน PSU LMS (Get calendar URL)</label>
-      <input id="lmsUrl" type="url" placeholder="https://lms2.psu.ac.th/calendar/export_execute.php?..." />
+      <input id="lmsUrl" type="url" placeholder="https://lms.psu.ac.th/calendar/export_execute.php?..." />
       <p class="hint">นำมาจาก PSU LMS → Calendar → Export calendar → Get calendar URL</p>
 
-      <label for="proxyUrl">ลิงก์ตัวกลาง Cloudflare Worker (ถ้ามี)</label>
+      <label for="proxyUrl">ลิงก์ตัวกลาง Cloudflare Worker</label>
       <input id="proxyUrl" type="url" placeholder="https://your-worker.workers.dev" />
-      <p class="hint">ถ้าเว้นว่าง แอปจะลองใช้ตัวกลางสาธารณะให้อัตโนมัติ (แนะนำใช้ Worker ของตัวเองจะเสถียรและส่วนตัวที่สุด)</p>
+      <p class="hint">ใช้ Worker ส่วนตัวเพื่อให้ซิงก์ได้เสถียรและเป็นส่วนตัวที่สุด</p>
 
       <button id="saveSettingsBtn" class="btn secondary">บันทึกการตั้งค่า</button>
     </section>
@@ -294,11 +449,11 @@
       </div>
 
       <div id="modeSync">
-        <p class="hint" style="margin:0 0 10px;">ดึงข้อมูลล่าสุดจากลิงก์ปฏิทิน PSU LMS ที่ตั้งค่าไว้ แล้วให้ Gemini สรุปงานที่ต้องส่งทันที</p>
+        <p class="hint" style="margin:0 0 10px;">ดึงข้อมูลล่าสุดจากปฏิทิน PSU LMS แล้วให้ Gemini สรุปงานที่ต้องส่งทันที</p>
       </div>
 
       <div id="modePaste" class="hidden">
-        <label for="lmsText">ก๊อปข้อความจากหน้า Dashboard หรือหน้ารายวิชา PSU LMS มาวาง</label>
+        <label for="lmsText">วางข้อความจากหน้า Dashboard หรือรายวิชา PSU LMS</label>
         <textarea id="lmsText" placeholder="วางข้อความรายการงาน ประกาศ หรือหน้า Timeline..."></textarea>
       </div>
 
@@ -508,7 +663,7 @@ ${rawContent.slice(0, 22000)}`;
           const proxyUrl = localStorage.getItem(K_PROXY) || proxyUrlEl.value.trim().replace(/\/+$/, '');
           if (!lmsUrl) {
             settingsCard.classList.remove('hidden');
-            setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS (Get calendar URL) ในตั้งค่าก่อนครับ', 'error');
+            setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS ในตั้งค่าก่อนครับ', 'error');
             return;
           }
           setStatus('กำลังดึงข้อมูลล่าสุดจาก PSU LMS...');
@@ -595,24 +750,37 @@ ${rawContent.slice(0, 22000)}`;
     }
 
     function render() {
+      const pending = tasks.filter(t => !t.done);
+      const done = tasks.filter(t => t.done);
+      const high = pending.filter(t => t.priority === 'high');
+
+      document.getElementById('statPending').textContent = pending.length;
+      document.getElementById('statHigh').textContent = high.length;
+      document.getElementById('statDone').textContent = done.length;
+
       let list = [...tasks];
-      if (currentFilter === 'pending') list = list.filter(t => !t.done);
-      if (currentFilter === 'done') list = list.filter(t => t.done);
+      if (currentFilter === 'pending') list = pending;
+      if (currentFilter === 'done') list = done;
 
       if (list.length === 0) {
         taskList.innerHTML = '<div class="empty">ยังไม่มีรายการงาน กดปุ่มซิงก์ด้านบนได้เลย</div>';
         return;
       }
 
+      const prioText = { high: 'ด่วน', medium: 'ปกติ', low: 'ชิลๆ' };
+
       taskList.innerHTML = list.map(t => `
-        <div class="task-card ${t.priority} ${t.done ? 'done' : ''}">
+        <div class="task-card ${t.done ? 'done' : ''}">
           <button class="check-btn" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
           <div class="task-body">
-            <div class="task-title">${esc(t.title)}</div>
+            <div class="task-top">
+              <span class="task-title">${esc(t.title)}</span>
+              <span class="prio-pill ${t.priority}">${prioText[t.priority] || 'ปกติ'}</span>
+            </div>
             ${t.summary ? `<div class="task-summary">${esc(t.summary)}</div>` : ''}
             <div class="task-meta">
-              <span class="badge">${esc(t.course)}</span>
-              <span class="badge">ส่ง: ${esc(t.dueDate)}</span>
+              <span class="badge">📚 ${esc(t.course)}</span>
+              <span class="badge">⏰ ${esc(t.dueDate)}</span>
               <button class="cal-btn" onclick="downloadIcs('${t.id}')">+ ปฏิทิน iPhone</button>
             </div>
           </div>
