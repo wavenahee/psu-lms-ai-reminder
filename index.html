@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>PSU LMS AI Reminder</title>
-  <meta name="description" content="เว็บแอปสรุปงานและเตือนกำหนดส่งจาก PSU LMS ด้วย Gemini AI รองรับการเพิ่มลงหน้าจอโฮม iOS" />
+  <meta name="description" content="เว็บแอปซิงก์และสรุปงานจาก PSU LMS อัตโนมัติด้วย Gemini AI รองรับการเพิ่มลงหน้าจอโฮม iOS" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="PSU LMS AI Reminder" />
-  <meta property="og:description" content="สรุปงานและเตือนกำหนดส่งจาก PSU LMS ด้วย Gemini AI" />
+  <meta property="og:description" content="ซิงก์และสรุปงานจาก PSU LMS อัตโนมัติด้วย Gemini AI" />
   <meta name="twitter:card" content="summary" />
 
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -40,10 +40,7 @@
       line-height: 1.5;
     }
 
-    .container {
-      max-width: 640px;
-      margin: 0 auto;
-    }
+    .container { max-width: 640px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -79,7 +76,7 @@
       display: block;
       font-size: 0.82rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
     input, select, textarea {
@@ -89,20 +86,23 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       margin-bottom: 10px;
       font-family: inherit;
     }
 
-    textarea {
-      min-height: 110px;
-      resize: vertical;
+    textarea { min-height: 105px; resize: vertical; }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin: -4px 0 10px;
     }
 
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       margin-bottom: 12px;
     }
 
@@ -111,8 +111,8 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px;
-      font-size: 0.86rem;
+      padding: 8px 6px;
+      font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -170,11 +170,7 @@
       font-weight: 600;
     }
 
-    .task-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .task-list { display: flex; flex-direction: column; gap: 10px; }
 
     .task-card {
       background: var(--card);
@@ -206,10 +202,7 @@
       margin-top: 2px;
     }
 
-    .task-card.done .check-btn {
-      background: var(--low);
-      border-color: var(--low);
-    }
+    .task-card.done .check-btn { background: var(--low); border-color: var(--low); }
 
     .task-body { flex: 1; min-width: 0; }
     .task-title { font-size: 0.98rem; font-weight: 600; word-break: break-word; }
@@ -266,7 +259,7 @@
     <header>
       <div>
         <h1>PSU LMS AI</h1>
-        <p class="sub">สรุปงานและเตือนส่งด้วย Gemini</p>
+        <p class="sub">ซิงก์และสรุปงานด้วย Gemini</p>
       </div>
       <button id="settingsBtn" class="icon-btn">⚙️ ตั้งค่า</button>
     </header>
@@ -274,23 +267,38 @@
     <section id="settingsCard" class="card hidden">
       <label for="apiKey">Gemini API Key (เก็บไว้เฉพาะในเครื่องคุณ)</label>
       <input id="apiKey" type="password" placeholder="AIza..." />
+
       <label for="model">โมเดล Gemini</label>
       <select id="model">
         <option value="gemini-2.5-flash">gemini-2.5-flash (เร็ว/แนะนำ)</option>
         <option value="gemini-2.5-pro">gemini-2.5-pro (ละเอียด)</option>
       </select>
+
+      <label for="lmsUrl">ลิงก์ปฏิทิน PSU LMS (Get calendar URL)</label>
+      <input id="lmsUrl" type="url" placeholder="https://lms2.psu.ac.th/calendar/export_execute.php?..." />
+      <p class="hint">นำมาจาก PSU LMS → Calendar → Export calendar → Get calendar URL</p>
+
+      <label for="proxyUrl">ลิงก์ตัวกลาง Cloudflare Worker (ถ้ามี)</label>
+      <input id="proxyUrl" type="url" placeholder="https://your-worker.workers.dev" />
+      <p class="hint">ถ้าเว้นว่าง แอปจะลองใช้ตัวกลางสาธารณะให้อัตโนมัติ (แนะนำใช้ Worker ของตัวเองจะเสถียรและส่วนตัวที่สุด)</p>
+
       <button id="saveSettingsBtn" class="btn secondary">บันทึกการตั้งค่า</button>
     </section>
 
     <section class="card">
       <div class="tabs">
-        <button class="tab-btn active" data-mode="paste">วางข้อความจาก LMS</button>
-        <button class="tab-btn" data-mode="ics">อัปโหลดไฟล์ปฏิทิน (.ics)</button>
+        <button class="tab-btn active" data-mode="sync">🔄 ซิงก์ LMS</button>
+        <button class="tab-btn" data-mode="paste">📋 วางข้อความ</button>
+        <button class="tab-btn" data-mode="ics">📁 ไฟล์ .ics</button>
       </div>
 
-      <div id="modePaste">
-        <label for="lmsText">ก๊อปข้อความจากหน้า Dashboard หรือหน้ารายวิชา PSU LMS มาวางตรงนี้</label>
-        <textarea id="lmsText" placeholder="วางข้อความรายการงาน ประกาศ หรือหน้า Timeline จาก PSU LMS..."></textarea>
+      <div id="modeSync">
+        <p class="hint" style="margin:0 0 10px;">ดึงข้อมูลล่าสุดจากลิงก์ปฏิทิน PSU LMS ที่ตั้งค่าไว้ แล้วให้ Gemini สรุปงานที่ต้องส่งทันที</p>
+      </div>
+
+      <div id="modePaste" class="hidden">
+        <label for="lmsText">ก๊อปข้อความจากหน้า Dashboard หรือหน้ารายวิชา PSU LMS มาวาง</label>
+        <textarea id="lmsText" placeholder="วางข้อความรายการงาน ประกาศ หรือหน้า Timeline..."></textarea>
       </div>
 
       <div id="modeIcs" class="hidden">
@@ -298,7 +306,7 @@
         <input id="icsFile" type="file" accept=".ics,text/calendar" />
       </div>
 
-      <button id="analyzeBtn" class="btn primary">✨ ให้ Gemini สรุปงานที่ต้องส่ง</button>
+      <button id="analyzeBtn" class="btn primary">🔄 ซิงก์จาก PSU LMS แล้วสรุปงาน</button>
       <div id="status" class="status"></div>
     </section>
 
@@ -316,20 +324,27 @@
     const K_TASKS = 'psu_webapp_tasks_v1';
     const K_KEY = 'psu_webapp_gemini_key';
     const K_MODEL = 'psu_webapp_gemini_model';
+    const K_LMS_URL = 'psu_webapp_lms_url';
+    const K_PROXY = 'psu_webapp_proxy_url';
 
     let tasks = JSON.parse(localStorage.getItem(K_TASKS) || '[]');
     let currentFilter = 'pending';
-    let inputMode = 'paste';
+    let inputMode = 'sync';
 
     const settingsCard = document.getElementById('settingsCard');
     const apiKeyEl = document.getElementById('apiKey');
     const modelEl = document.getElementById('model');
+    const lmsUrlEl = document.getElementById('lmsUrl');
+    const proxyUrlEl = document.getElementById('proxyUrl');
     const statusEl = document.getElementById('status');
     const analyzeBtn = document.getElementById('analyzeBtn');
     const taskList = document.getElementById('taskList');
 
     apiKeyEl.value = localStorage.getItem(K_KEY) || '';
     modelEl.value = localStorage.getItem(K_MODEL) || 'gemini-2.5-flash';
+    lmsUrlEl.value = localStorage.getItem(K_LMS_URL) || '';
+    proxyUrlEl.value = localStorage.getItem(K_PROXY) || '';
+
     if (!apiKeyEl.value) settingsCard.classList.remove('hidden');
 
     function setStatus(msg, type = '') {
@@ -348,6 +363,8 @@
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       localStorage.setItem(K_KEY, apiKeyEl.value.trim());
       localStorage.setItem(K_MODEL, modelEl.value);
+      localStorage.setItem(K_LMS_URL, lmsUrlEl.value.trim());
+      localStorage.setItem(K_PROXY, proxyUrlEl.value.trim().replace(/\/+$/, ''));
       settingsCard.classList.add('hidden');
       setStatus('บันทึกการตั้งค่าแล้ว', 'ok');
     });
@@ -357,8 +374,12 @@
         inputMode = btn.dataset.mode;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
+        document.getElementById('modeSync').classList.toggle('hidden', inputMode !== 'sync');
         document.getElementById('modePaste').classList.toggle('hidden', inputMode !== 'paste');
         document.getElementById('modeIcs').classList.toggle('hidden', inputMode !== 'ics');
+        analyzeBtn.textContent = inputMode === 'sync'
+          ? '🔄 ซิงก์จาก PSU LMS แล้วสรุปงาน'
+          : '✨ ให้ Gemini สรุปงานที่ต้องส่ง';
       });
     });
 
@@ -377,11 +398,25 @@
       render();
     });
 
+    async function fetchLmsCalendar(lmsUrl, proxyUrl) {
+      const fetchUrl = proxyUrl
+        ? `${proxyUrl}/?url=${encodeURIComponent(lmsUrl)}`
+        : `https://corsproxy.io/?url=${encodeURIComponent(lmsUrl)}`;
+
+      const res = await fetch(fetchUrl);
+      if (!res.ok) throw new Error(`ดึงปฏิทิน LMS ไม่สำเร็จ (HTTP ${res.status})`);
+      const text = await res.text();
+      if (!text.includes('BEGIN:VCALENDAR')) {
+        throw new Error('ลิงก์ที่ได้ไม่ใช่ไฟล์ปฏิทิน .ics (เช็กลิงก์ Get calendar URL อีกครั้ง)');
+      }
+      return text;
+    }
+
     async function callGemini(apiKey, model, rawContent) {
       const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle)
 เวลาปัจจุบัน: ${new Date().toISOString()}
 
-จงอ่านข้อมูลด้านล่างแล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง" ออกมาเป็น JSON array เท่านั้น
+จงอ่านข้อมูลด้านล่างแล้วดึงเฉพาะ "งานที่ต้องทำ การบ้าน แบบทดสอบ โปรเจกต์ หรือกำหนดส่ง" (เฉพาะที่ยังไม่เลยกำหนดไปนานเกิน 7 วัน) ออกมาเป็น JSON array เท่านั้น
 รูปแบบแต่ละรายการ:
 [
   {
@@ -395,7 +430,7 @@
 ถ้าไม่มีงานเลยให้คืนค่า []
 
 ข้อมูลจาก PSU LMS:
-${rawContent.slice(0, 18000)}`;
+${rawContent.slice(0, 22000)}`;
 
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
       const res = await fetch(url, {
@@ -425,27 +460,38 @@ ${rawContent.slice(0, 18000)}`;
         return;
       }
 
-      let rawContent = '';
-      if (inputMode === 'paste') {
-        rawContent = document.getElementById('lmsText').value.trim();
-      } else {
-        const file = document.getElementById('icsFile').files[0];
-        if (file) rawContent = await file.text();
-      }
-
-      if (!rawContent) {
-        setStatus('กรุณาวางข้อความหรือเลือกไฟล์ .ics จาก PSU LMS ก่อนครับ', 'error');
-        return;
-      }
-
       analyzeBtn.disabled = true;
-      setStatus('กำลังส่งให้ Gemini สรุปรายการงาน...');
       try {
-        const found = await callGemini(apiKey, model, rawContent);
-        if (!Array.isArray(found) || found.length === 0) {
-          setStatus('ไม่พบงานที่ต้องส่งในข้อมูลนี้', 'ok');
+        let rawContent = '';
+        if (inputMode === 'sync') {
+          const lmsUrl = localStorage.getItem(K_LMS_URL) || lmsUrlEl.value.trim();
+          const proxyUrl = localStorage.getItem(K_PROXY) || proxyUrlEl.value.trim().replace(/\/+$/, '');
+          if (!lmsUrl) {
+            settingsCard.classList.remove('hidden');
+            setStatus('กรุณาใส่ลิงก์ปฏิทิน PSU LMS (Get calendar URL) ในตั้งค่าก่อนครับ', 'error');
+            return;
+          }
+          setStatus('กำลังดึงข้อมูลล่าสุดจาก PSU LMS...');
+          rawContent = await fetchLmsCalendar(lmsUrl, proxyUrl);
+        } else if (inputMode === 'paste') {
+          rawContent = document.getElementById('lmsText').value.trim();
+        } else {
+          const file = document.getElementById('icsFile').files[0];
+          if (file) rawContent = await file.text();
+        }
+
+        if (!rawContent) {
+          setStatus('ยังไม่มีข้อมูลสำหรับสรุปครับ', 'error');
           return;
         }
+
+        setStatus('กำลังให้ Gemini สรุปรายการงาน...');
+        const found = await callGemini(apiKey, model, rawContent);
+        if (!Array.isArray(found) || found.length === 0) {
+          setStatus('ไม่พบงานที่ต้องส่งในช่วงนี้', 'ok');
+          return;
+        }
+
         let added = 0;
         for (const item of found) {
           const dup = tasks.some(t => t.title === item.title && t.course === item.course);
@@ -464,7 +510,7 @@ ${rawContent.slice(0, 18000)}`;
         }
         saveTasks();
         render();
-        setStatus(`สรุปเสร็จแล้ว! เพิ่มงานใหม่ ${added} รายการ`, 'ok');
+        setStatus(`ซิงก์สำเร็จ! เพิ่มงานใหม่ ${added} รายการ (พบทั้งหมด ${found.length})`, 'ok');
       } catch (err) {
         setStatus(err.message || 'เกิดข้อผิดพลาด', 'error');
       } finally {
@@ -514,7 +560,7 @@ ${rawContent.slice(0, 18000)}`;
       if (currentFilter === 'done') list = list.filter(t => t.done);
 
       if (list.length === 0) {
-        taskList.innerHTML = '<div class="empty">ยังไม่มีรายการงาน ลองวางข้อความหรืออัปโหลดไฟล์ .ics ด้านบนได้เลย</div>';
+        taskList.innerHTML = '<div class="empty">ยังไม่มีรายการงาน กดปุ่มซิงก์ด้านบนได้เลย</div>';
         return;
       }
 
