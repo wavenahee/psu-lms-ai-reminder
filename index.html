@@ -270,8 +270,9 @@
 
       <label for="model">โมเดล Gemini</label>
       <select id="model">
-        <option value="gemini-2.5-flash">gemini-2.5-flash (เร็ว/แนะนำ)</option>
-        <option value="gemini-2.5-pro">gemini-2.5-pro (ละเอียด)</option>
+        <option value="auto">อัตโนมัติ (เลือกโมเดลล่าสุดที่บัญชีใช้ได้)</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
       </select>
 
       <label for="lmsUrl">ลิงก์ปฏิทิน PSU LMS (Get calendar URL)</label>
@@ -341,7 +342,8 @@
     const taskList = document.getElementById('taskList');
 
     apiKeyEl.value = localStorage.getItem(K_KEY) || '';
-    modelEl.value = localStorage.getItem(K_MODEL) || 'gemini-2.5-flash';
+    const savedModel = localStorage.getItem(K_MODEL) || 'auto';
+    modelEl.value = [...modelEl.options].some(o => o.value === savedModel) ? savedModel : 'auto';
     lmsUrlEl.value = localStorage.getItem(K_LMS_URL) || '';
     proxyUrlEl.value = localStorage.getItem(K_PROXY) || '';
 
@@ -424,7 +426,25 @@
       throw new Error(lastErr);
     }
 
+    async function pickAvailableModel(apiKey) {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+      if (!res.ok) throw new Error(`ตรวจสอบรายชื่อโมเดลไม่สำเร็จ (${res.status})`);
+      const data = await res.json();
+      const usable = (data.models || [])
+        .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+        .map(m => m.name.replace(/^models\//, ''));
+      const preferred = usable.find(n => /gemini-.*flash/i.test(n) && !/image|tts|audio|live|thinking/i.test(n))
+        || usable.find(n => /gemini-/i.test(n))
+        || usable[0];
+      if (!preferred) throw new Error('ไม่พบโมเดล Gemini ที่บัญชีนี้ใช้งานได้');
+      return preferred;
+    }
+
     async function callGemini(apiKey, model, rawContent) {
+      let activeModel = (!model || model === 'auto' || model === 'gemini-2.5-flash')
+        ? await pickAvailableModel(apiKey)
+        : model;
+
       const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle)
 เวลาปัจจุบัน: ${new Date().toISOString()}
 
@@ -444,15 +464,23 @@
 ข้อมูลจาก PSU LMS:
 ${rawContent.slice(0, 22000)}`;
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-        })
-      });
+      const requestModel = async m => {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+          })
+        });
+      };
+
+      let res = await requestModel(activeModel);
+      if (res.status === 404) {
+        activeModel = await pickAvailableModel(apiKey);
+        res = await requestModel(activeModel);
+      }
 
       if (!res.ok) {
         const t = await res.text();
