@@ -660,24 +660,29 @@
       throw new Error(lastErr);
     }
 
-    async function pickAvailableModel(apiKey) {
+    async function pickAvailableModels(apiKey) {
       const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
       if (!res.ok) throw new Error(`ตรวจสอบรายชื่อโมเดลไม่สำเร็จ (${res.status})`);
       const data = await res.json();
       const usable = (data.models || [])
         .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
-        .map(m => m.name.replace(/^models\//, ''));
-      const preferred = usable.find(n => /gemini-.*flash/i.test(n) && !/image|tts|audio|live|thinking/i.test(n))
-        || usable.find(n => /gemini-/i.test(n))
-        || usable[0];
-      if (!preferred) throw new Error('ไม่พบโมเดล Gemini ที่บัญชีนี้ใช้งานได้');
-      return preferred;
+        .map(m => m.name.replace(/^models\//, ''))
+        .filter(n => /gemini-/i.test(n) && !/image|tts|audio|live|thinking|embedding|aqa/i.test(n));
+      if (usable.length === 0) throw new Error('ไม่พบโมเดล Gemini ที่บัญชีนี้ใช้งานได้');
+      const score = n => {
+        if (/flash-lite/i.test(n)) return 1;
+        if (/flash/i.test(n)) return 2;
+        if (/pro/i.test(n)) return 3;
+        return 4;
+      };
+      return [...new Set(usable)].sort((a, b) => score(a) - score(b));
     }
 
     async function callGemini(apiKey, model, rawContent) {
-      let activeModel = (!model || model === 'auto' || model === 'gemini-2.5-flash')
-        ? await pickAvailableModel(apiKey)
-        : model;
+      let candidates = await pickAvailableModels(apiKey);
+      if (model && model !== 'auto') {
+        candidates = [model, ...candidates.filter(m => m !== model)];
+      }
 
       const prompt = `คุณคือผู้ช่วยสรุปงานจากระบบ PSU LMS (Moodle) อย่างละเอียดและเข้าใจง่าย
 เวลาปัจจุบัน: ${new Date().toISOString()}
@@ -714,19 +719,28 @@ ${rawContent.slice(0, 26000)}`;
         });
       };
 
-      let res = await requestModel(activeModel);
-      if (res.status === 404) {
-        activeModel = await pickAvailableModel(apiKey);
-        res = await requestModel(activeModel);
+      let lastErr = 'ไม่สามารถเชื่อมต่อ Gemini ได้';
+      for (const m of candidates.slice(0, 5)) {
+        try {
+          const res = await requestModel(m);
+          if (res.ok) {
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+            return JSON.parse(text);
+          }
+          if ([404, 429, 500, 503].includes(res.status)) {
+            lastErr = `โมเดล ${m} ไม่ว่าง (${res.status})`;
+            setStatus(`โมเดล ${m} คนใช้แน่น กำลังสลับโมเดลสำรองให้อัตโนมัติ...`);
+            await new Promise(r => setTimeout(r, 800));
+            continue;
+          }
+          const t = await res.text();
+          throw new Error(`Gemini Error (${res.status}): ${t.slice(0, 120)}`);
+        } catch (e) {
+          lastErr = e.message || lastErr;
+        }
       }
-
-      if (!res.ok) {
-        const t = await res.text();
-        throw new Error(`Gemini Error (${res.status}): ${t.slice(0, 120)}`);
-      }
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      return JSON.parse(text);
+      throw new Error(`เซิร์ฟเวอร์ Gemini ทุกโมเดลกำลังหนาแน่นชั่วคราว (${lastErr}) ลองกดซิงก์ใหม่อีกครั้งในอีก 10 วินาทีนะ`);
     }
 
     async function runSync(isAuto = false) {
