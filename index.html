@@ -295,7 +295,61 @@
     .status.error { color: var(--pink-deep); }
     .status.ok { color: var(--mint-deep); }
 
-    /* Filters */
+    /* Filters & Search */
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-bar input {
+      flex: 1;
+      min-width: 180px;
+      margin-bottom: 0;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+    }
+
+    .time-filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .time-chip {
+      background: #fffcf2;
+      color: var(--ink-soft);
+      border: 1.8px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .time-chip.active {
+      background: var(--sky);
+      color: var(--ink);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .last-sync-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    .backup-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
     .filters {
       display: flex;
       gap: 7px;
@@ -661,6 +715,12 @@
           <p class="hint">ใช้ Worker ส่วนตัวเพื่อให้ซิงก์ปฏิทิน LMS ได้เสถียรที่สุด</p>
 
           <button id="saveSettingsBtn" class="btn secondary">บันทึกการตั้งค่า</button>
+          <div class="backup-row">
+            <button id="exportBackupBtn" class="chip" style="background:var(--sky);padding:7px;">⬇️ สำรองข้อมูล</button>
+            <button id="importBackupBtn" class="chip" style="background:var(--peach);padding:7px;">⬆️ นำเข้าข้อมูล</button>
+            <input id="importBackupFile" type="file" accept=".json,application/json" class="hidden" />
+          </div>
+          <p class="hint" style="margin:6px 0 0;">สำรองเฉพาะรายการงานและโน้ตข้ามเครื่อง (ไม่รวม API Key และลิงก์ LMS)</p>
         </section>
 
         <section class="card">
@@ -686,6 +746,30 @@
 
           <button id="analyzeBtn" class="btn primary">🔄 ซิงก์จาก PSU LMS แล้วสรุปรายละเอียด</button>
           <div id="status" class="status"></div>
+          <div id="lastSyncBadge" class="last-sync-badge">ยังไม่เคยซิงก์กับ PSU LMS</div>
+        </section>
+
+        <!-- Manual Add Task Card -->
+        <section id="manualCard" class="card hidden" style="background:#f5fff8;">
+          <div class="widget-title">
+            <span>➕ เพิ่มงานเอง (ไม่โดนซิงก์ทับ)</span>
+            <button id="closeManualBtn" class="del-btn" style="font-size:0.9rem;">✕</button>
+          </div>
+          <label for="mTitle">ชื่องาน</label>
+          <input id="mTitle" type="text" placeholder="เช่น อ่านบทที่ 4 / ส่งสไลด์กลุ่ม" />
+          <label for="mCourse">ชื่อวิชา</label>
+          <input id="mCourse" type="text" placeholder="เช่น 344-324 CCS" />
+          <label for="mDue">กำหนดส่ง (YYYY-MM-DD HH:mm)</label>
+          <input id="mDue" type="datetime-local" />
+          <label for="mPriority">ความสำคัญ</label>
+          <select id="mPriority">
+            <option value="high">ด่วนมาก!</option>
+            <option value="medium" selected>ปกติ</option>
+            <option value="low">ชิลๆ</option>
+          </select>
+          <label for="mDetails">รายละเอียดเพิ่มเติม</label>
+          <textarea id="mDetails" style="min-height:60px;" placeholder="รายละเอียดหรือสิ่งที่ต้องทำ..."></textarea>
+          <button id="saveManualBtn" class="btn secondary">บันทึกงานนี้</button>
         </section>
 
         <!-- Next Up Spotlight -->
@@ -722,11 +806,23 @@
       </aside>
 
       <div class="main-col">
+        <div class="search-bar">
+          <input id="searchInput" type="search" placeholder="🔍 ค้นหาชื่องาน หรือรหัสวิชา..." />
+          <button id="addManualBtn" class="chip" style="background:var(--mint);padding:8px 14px;">+ เพิ่มงานเอง</button>
+        </div>
+
         <div class="filters">
           <button class="chip active" data-filter="pending">ยังไม่เสร็จ</button>
           <button class="chip" data-filter="all">ทั้งหมด</button>
           <button class="chip" data-filter="done">เสร็จแล้ว</button>
           <button id="clearDoneBtn" class="chip" style="margin-left:auto;background:#ffe4e6;">ล้างที่เสร็จ</button>
+        </div>
+
+        <div class="time-filters">
+          <button class="time-chip active" data-time="all">ทุกช่วงเวลา</button>
+          <button class="time-chip" data-time="today">📅 วันนี้</button>
+          <button class="time-chip" data-time="7days">📆 7 วันนี้</button>
+          <button class="time-chip" data-time="overdue">⚠️ เกินกำหนด</button>
         </div>
 
         <main id="taskList" class="task-list"></main>
@@ -741,9 +837,12 @@
     const K_LMS_URL = 'psu_webapp_lms_url';
     const K_PROXY = 'psu_webapp_proxy_url';
     const K_ICS_HASH = 'psu_webapp_last_ics_hash';
+    const K_LAST_SYNC = 'psu_webapp_last_sync_at';
 
     let tasks = JSON.parse(localStorage.getItem(K_TASKS) || '[]');
     let currentFilter = 'pending';
+    let currentTimeFilter = 'all';
+    let searchQuery = '';
     let inputMode = 'sync';
     let isSyncing = false;
 
@@ -823,6 +922,109 @@
       saveTasks();
       render();
     });
+
+    const lastSyncBadge = document.getElementById('lastSyncBadge');
+    function updateLastSyncUI() {
+      const ts = localStorage.getItem(K_LAST_SYNC);
+      lastSyncBadge.textContent = ts ? `ซิงก์สำเร็จล่าสุด: ${ts}` : 'ยังไม่เคยซิงก์กับ PSU LMS';
+    }
+    updateLastSyncUI();
+
+    function parseIcsLocally(icsText) {
+      if (!icsText || !icsText.includes('BEGIN:VEVENT')) return [];
+      const unfolded = icsText.replace(/\r?\n[ \t]/g, '');
+      const events = unfolded.split('BEGIN:VEVENT').slice(1);
+      const nowMs = Date.now();
+      const out = [];
+      for (const ev of events) {
+        const block = ev.split('END:VEVENT')[0] || '';
+        const getField = name => {
+          const m = block.match(new RegExp(`^${name}(?:;[^:]*)?:(.*)$`, 'm'));
+          return m ? m[1].trim().replace(/\\n/g, '\n').replace(/\\,/g, ',').replace(/\\;/g, ';') : '';
+        };
+        const title = getField('SUMMARY');
+        if (!title) continue;
+        const course = getField('CATEGORIES') || 'ไม่ระบุวิชา';
+        const desc = getField('DESCRIPTION');
+        const rawDt = getField('DTEND') || getField('DTSTART');
+        let dueDate = 'ไม่ระบุ';
+        if (rawDt) {
+          const m = rawDt.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})(Z)?)?/);
+          if (m) {
+            const d = m[7] === 'Z'
+              ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +(m[4] || 23), +(m[5] || 59)))
+              : new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 23), +(m[5] || 59));
+            if (!isNaN(d.getTime())) {
+              if (d.getTime() < nowMs) continue;
+              const pad = n => String(n).padStart(2, '0');
+              dueDate = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+            }
+          }
+        }
+        const diffHrs = dueDate !== 'ไม่ระบุ' ? (new Date(dueDate.replace(' ', 'T')).getTime() - nowMs) / 3600000 : 999;
+        const priority = diffHrs <= 48 ? 'high' : (diffHrs <= 168 ? 'medium' : 'low');
+        out.push({
+          title,
+          course,
+          type: 'งาน LMS',
+          dueDate,
+          priority,
+          details: desc ? desc.slice(0, 320) : 'ดึงจากปฏิทิน PSU LMS (รอ AI สรุปรายละเอียดเพิ่ม)',
+          checklist: [],
+          attachments: [],
+          lmsLink: 'https://lms.psu.ac.th/my/',
+          source: 'lms'
+        });
+      }
+      return out;
+    }
+
+    function mergeTasks(found, source = 'lms') {
+      const nowMs = Date.now();
+      tasks = tasks.filter(t => {
+        if (t.done || t.source === 'manual') return true;
+        if (!t.dueDate || t.dueDate === 'ไม่ระบุ') return true;
+        const ms = new Date(t.dueDate.replace(' ', 'T')).getTime();
+        return isNaN(ms) || ms >= nowMs;
+      });
+      let added = 0;
+      let updated = 0;
+      for (const item of found) {
+        if (!item.title) continue;
+        const existing = tasks.find(t => t.title === item.title && t.course === (item.course || 'ไม่ระบุวิชา'));
+        if (existing) {
+          if (existing.source !== 'manual') {
+            existing.type = item.type || existing.type || 'งาน';
+            existing.dueDate = item.dueDate || existing.dueDate;
+            existing.priority = ['high', 'medium', 'low'].includes(item.priority) ? item.priority : existing.priority;
+            existing.details = item.details || item.summary || existing.details || existing.summary || '';
+            existing.checklist = Array.isArray(item.checklist) && item.checklist.length > 0 ? item.checklist : (existing.checklist || []);
+            existing.attachments = Array.isArray(item.attachments) && item.attachments.length > 0 ? item.attachments : (existing.attachments || []);
+            existing.lmsLink = item.lmsLink || existing.lmsLink || 'https://lms.psu.ac.th/my/';
+          }
+          updated++;
+        } else {
+          tasks.push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            title: item.title,
+            course: item.course || 'ไม่ระบุวิชา',
+            type: item.type || 'งาน',
+            dueDate: item.dueDate || 'ไม่ระบุ',
+            priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
+            details: item.details || item.summary || '',
+            checklist: Array.isArray(item.checklist) ? item.checklist : [],
+            attachments: Array.isArray(item.attachments) ? item.attachments : [],
+            lmsLink: item.lmsLink || 'https://lms.psu.ac.th/my/',
+            source,
+            done: false
+          });
+          added++;
+        }
+      }
+      saveTasks();
+      render();
+      return { added, updated };
+    }
 
     async function fetchLmsCalendar(lmsUrl, proxyUrl) {
       if (!proxyUrl) {
@@ -988,56 +1190,43 @@ ${rawContent.slice(0, 26000)}
           return;
         }
 
+        // Local ICS parse first so user sees tasks immediately even if Gemini is busy (503)
+        let localParsed = [];
+        if (rawContent.includes('BEGIN:VEVENT')) {
+          localParsed = parseIcsLocally(rawContent);
+          if (localParsed.length > 0) {
+            mergeTasks(localParsed, 'lms');
+          }
+        }
+
         setStatus('พบข้อมูลใหม่! กำลังให้ Gemini แกะรายละเอียดงาน...');
-        const found = await callGemini(apiKey, model, rawContent);
+        let found = [];
+        try {
+          found = await callGemini(apiKey, model, rawContent);
+        } catch (aiErr) {
+          if (localParsed.length > 0) {
+            const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            localStorage.setItem(K_LAST_SYNC, tStr);
+            updateLastSyncUI();
+            setStatus(`ดึงงานจากปฏิทินแล้ว ${localParsed.length} รายการ (AI คิวแน่นชั่วคราว กดซิงก์ใหม่เพื่อสรุปรายละเอียดได้ภายหลัง)`, 'ok');
+            return;
+          }
+          throw aiErr;
+        }
+
         if (!Array.isArray(found) || found.length === 0) {
+          const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+          localStorage.setItem(K_LAST_SYNC, tStr);
+          updateLastSyncUI();
           setStatus('เย้! ไม่พบงานที่ต้องส่งในช่วงนี้เลย', 'ok');
           mascotSpeech.textContent = 'ว่างแล้ว! พักผ่อนได้เต็มที่เลย~ 🍡';
           return;
         }
 
-        const nowMs = Date.now();
-        tasks = tasks.filter(t => {
-          if (t.done) return true;
-          if (!t.dueDate || t.dueDate === 'ไม่ระบุ') return true;
-          const ms = new Date(t.dueDate.replace(' ', 'T')).getTime();
-          return isNaN(ms) || ms >= nowMs;
-        });
-
-        let added = 0;
-        let updated = 0;
-        for (const item of found) {
-          if (!item.title) continue;
-          const existing = tasks.find(t => t.title === item.title && t.course === (item.course || 'ไม่ระบุวิชา'));
-          if (existing) {
-            existing.type = item.type || existing.type || 'งาน';
-            existing.dueDate = item.dueDate || existing.dueDate;
-            existing.priority = ['high', 'medium', 'low'].includes(item.priority) ? item.priority : existing.priority;
-            existing.details = item.details || item.summary || existing.details || existing.summary || '';
-            existing.checklist = Array.isArray(item.checklist) ? item.checklist : (existing.checklist || []);
-            existing.attachments = Array.isArray(item.attachments) ? item.attachments : (existing.attachments || []);
-            existing.lmsLink = item.lmsLink || existing.lmsLink || 'https://lms.psu.ac.th/my/';
-            updated++;
-          } else {
-            tasks.push({
-              id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-              title: item.title,
-              course: item.course || 'ไม่ระบุวิชา',
-              type: item.type || 'งาน',
-              dueDate: item.dueDate || 'ไม่ระบุ',
-              priority: ['high', 'medium', 'low'].includes(item.priority) ? item.priority : 'medium',
-              details: item.details || item.summary || '',
-              checklist: Array.isArray(item.checklist) ? item.checklist : [],
-              attachments: Array.isArray(item.attachments) ? item.attachments : [],
-              lmsLink: item.lmsLink || 'https://lms.psu.ac.th/my/',
-              done: false
-            });
-            added++;
-          }
-        }
-        saveTasks();
-        render();
+        const { added, updated } = mergeTasks(found, 'lms');
         const tStr = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem(K_LAST_SYNC, tStr);
+        updateLastSyncUI();
         setStatus(`ซิงก์สำเร็จ (${tStr}) เพิ่มใหม่ ${added} อัปเดต ${updated} รายการ`, 'ok');
       } catch (err) {
         if (!isAuto) {
@@ -1154,7 +1343,10 @@ ${rawContent.slice(0, 26000)}
         nextUpBody.textContent = 'ไม่มีงานค้างแล้ว พักผ่อนได้เต็มที่เลย~ 🍡';
       }
 
-      if (pending.length === 0) {
+      const hasSynced = Boolean(localStorage.getItem(K_LAST_SYNC)) || tasks.length > 0;
+      if (!hasSynced) {
+        mascotSpeech.textContent = 'ยังไม่ได้ซิงก์เลย กดตั้งค่าแล้วซิงก์ LMS ดูนะ! ✨';
+      } else if (pending.length === 0) {
         mascotSpeech.textContent = 'เคลียร์งานหมดแล้ว เก่งมากเลย! 🌟';
       } else if (high.length > 0) {
         mascotSpeech.textContent = `มีงานด่วน ${high.length} ชิ้นนะ สู้ๆ! 💪`;
@@ -1165,6 +1357,30 @@ ${rawContent.slice(0, 26000)}
       let list = [...tasks];
       if (currentFilter === 'pending') list = pending;
       if (currentFilter === 'done') list = done;
+
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(t =>
+          (t.title || '').toLowerCase().includes(q) ||
+          (t.course || '').toLowerCase().includes(q) ||
+          (t.details || '').toLowerCase().includes(q)
+        );
+      }
+
+      if (currentTimeFilter !== 'all') {
+        const now = new Date();
+        const nowMs = now.getTime();
+        const endToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999).getTime();
+        const end7Days = nowMs + 7 * 86400000;
+        list = list.filter(t => {
+          const ms = new Date((t.dueDate || '').replace(' ', 'T')).getTime();
+          if (isNaN(ms)) return false;
+          if (currentTimeFilter === 'overdue') return ms < nowMs && !t.done;
+          if (currentTimeFilter === 'today') return ms >= nowMs && ms <= endToday;
+          if (currentTimeFilter === '7days') return ms >= nowMs && ms <= end7Days;
+          return true;
+        });
+      }
 
       // Sort by due date (soonest first) so urgent tasks are always easy to spot
       list.sort((a, b) => {
@@ -1306,6 +1522,115 @@ ${rawContent.slice(0, 26000)}
       pomoSeconds = pomoIsBreak ? 5 * 60 : 25 * 60;
       pomoStartBtn.textContent = '▶ เริ่ม';
       renderPomo();
+    });
+
+    // Search & Time filter handlers
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchQuery = e.target.value.trim();
+      render();
+    });
+
+    document.querySelectorAll('.time-chip[data-time]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTimeFilter = btn.dataset.time;
+        document.querySelectorAll('.time-chip[data-time]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        render();
+      });
+    });
+
+    // Manual Add Task handlers
+    const manualCard = document.getElementById('manualCard');
+    document.getElementById('addManualBtn').addEventListener('click', () => {
+      manualCard.classList.toggle('hidden');
+      if (!manualCard.classList.contains('hidden')) {
+        manualCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        document.getElementById('mTitle').focus();
+      }
+    });
+    document.getElementById('closeManualBtn').addEventListener('click', () => {
+      manualCard.classList.add('hidden');
+    });
+    document.getElementById('saveManualBtn').addEventListener('click', () => {
+      const title = document.getElementById('mTitle').value.trim();
+      if (!title) {
+        setStatus('กรุณาใส่ชื่องานก่อนนะ!', 'error');
+        return;
+      }
+      const course = document.getElementById('mCourse').value.trim() || 'งานเพิ่มเอง';
+      const dueRaw = document.getElementById('mDue').value;
+      const dueDate = dueRaw ? dueRaw.replace('T', ' ') : 'ไม่ระบุ';
+      const priority = document.getElementById('mPriority').value;
+      const details = document.getElementById('mDetails').value.trim();
+      tasks.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        title,
+        course,
+        type: 'เพิ่มเอง',
+        dueDate,
+        priority,
+        details: details || 'งานที่เพิ่มด้วยตนเอง',
+        checklist: [],
+        attachments: [],
+        lmsLink: 'https://lms.psu.ac.th/my/',
+        source: 'manual',
+        done: false
+      });
+      saveTasks();
+      render();
+      document.getElementById('mTitle').value = '';
+      document.getElementById('mCourse').value = '';
+      document.getElementById('mDue').value = '';
+      document.getElementById('mDetails').value = '';
+      manualCard.classList.add('hidden');
+      setStatus(`เพิ่มงาน "${title}" เรียบร้อยแล้ว!`, 'ok');
+    });
+
+    // Export / Import JSON Backup (excludes API Key and LMS URL/token)
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        tasks,
+        quickNote: localStorage.getItem('psu_webapp_quick_note') || ''
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `psu-lms-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setStatus('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว (ไม่รวมคีย์ลับ)', 'ok');
+    });
+
+    const importFileEl = document.getElementById('importBackupFile');
+    document.getElementById('importBackupBtn').addEventListener('click', () => importFileEl.click());
+    importFileEl.addEventListener('change', async () => {
+      const f = importFileEl.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        if (!Array.isArray(data.tasks)) throw new Error('ไฟล์สำรองไม่ถูกต้อง');
+        let added = 0;
+        let dupes = 0;
+        for (const item of data.tasks) {
+          if (!item || !item.title) continue;
+          const exists = tasks.some(t => t.title === item.title && t.course === item.course);
+          if (exists) { dupes++; continue; }
+          tasks.push(item);
+          added++;
+        }
+        if (typeof data.quickNote === 'string' && data.quickNote && !quickNoteEl.value) {
+          quickNoteEl.value = data.quickNote;
+          localStorage.setItem('psu_webapp_quick_note', data.quickNote);
+        }
+        saveTasks();
+        render();
+        setStatus(`นำเข้าสำเร็จ: เพิ่มใหม่ ${added} รายการ (ข้ามงานซ้ำ ${dupes} รายการ)`, 'ok');
+      } catch (e) {
+        setStatus('นำเข้าไฟล์สำรองไม่สำเร็จ: ' + (e.message || 'ไฟล์ไม่ถูกต้อง'), 'error');
+      } finally {
+        importFileEl.value = '';
+      }
     });
 
     renderPomo();
